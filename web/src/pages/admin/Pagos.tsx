@@ -83,6 +83,23 @@ export default function Pagos() {
   );
 }
 
+/** Enlace gratuito de WhatsApp (wa.me): abre la conversación con el mensaje escrito; la tesorera lo envía. */
+export function enlaceWhatsApp(r: ReservaAdmin, estado: EstadoReserva, motivo?: string | null): string | null {
+  const tel = (r.telefono ?? '').replace(/\D/g, '');
+  if (!/^569\d{8}$/.test(tel)) return null;
+  const nombre = (r.comprador_nombre ?? '').split(' ')[0];
+  const nums = (r.numeros ?? []).join(', ');
+  const textos: Partial<Record<EstadoReserva, string>> = {
+    pagado: `Hola ${nombre} 👋 Tesorería del Centro de Padres confirma tu pago de ${clp(r.monto_total)} para la ${r.rifa_nombre}.\n\n✅ Tus números: *${nums}* ya participan en el sorteo.\nCódigo de reserva: ${r.codigo}\n\n¡Muchas gracias por tu aporte! 💚`,
+    rechazado: `Hola ${nombre}. Tesorería del Centro de Padres no pudo validar tu pago de la ${r.rifa_nombre} (reserva ${r.codigo}).${motivo ? `\nMotivo: ${motivo}` : ''}\nSi crees que es un error, responde este mensaje.`,
+    pendiente_pago: `Hola ${nombre}. Para tu reserva ${r.codigo} de la ${r.rifa_nombre} (números ${nums}) necesitamos un nuevo comprobante.${motivo ? `\nMotivo: ${motivo}` : ''}\nPuedes subirlo en: ${window.location.origin}/reserva?codigo=${r.codigo}`,
+    reservado: `Hola ${nombre}. Te recordamos que tu reserva ${r.codigo} de la ${r.rifa_nombre} (números ${nums}, total ${clp(r.monto_total)}) está pendiente de pago. Sube tu comprobante en: ${window.location.origin}/reserva?codigo=${r.codigo}`,
+    cancelado: `Hola ${nombre}. Tu reserva ${r.codigo} de la ${r.rifa_nombre} fue cancelada.${motivo ? `\nMotivo: ${motivo}` : ''}`,
+  };
+  const texto = textos[estado];
+  return texto ? `https://wa.me/${tel}?text=${encodeURIComponent(texto)}` : null;
+}
+
 interface Comprobante { id: string; storage_path: string; nombre_original: string; mime: string; tamano_bytes: number; estado_revision: string; created_at: string; motivo_rechazo: string | null; sha256: string }
 interface Pago { id: string; metodo: string; monto: number; estado: string; validado_at: string | null; motivo: string | null; observacion: string | null; referencia_externa: string | null; validador: { nombre: string } | null; revertidor: { nombre: string } | null; revertido_at: string | null }
 interface Hist { id: number; estado_anterior: string | null; estado_nuevo: string; actor: string; detalle: string | null; created_at: string; usuario: { nombre: string } | null }
@@ -93,6 +110,7 @@ export function DetalleReserva({ reserva, onCerrar }: { reserva: ReservaAdmin; o
   const puedeValidar = auth.tiene('pagos.validar');
   const puedeVerPagos = auth.tiene('pagos.ver');
   const [estado, setEstado] = useState(reserva.estado);
+  const [motivoActual, setMotivoActual] = useState<string | null>(reserva.motivo);
   const [comps, setComps] = useState<Comprobante[]>([]);
   const [pagos, setPagos] = useState<Pago[]>([]);
   const [hist, setHist] = useState<Hist[]>([]);
@@ -108,12 +126,12 @@ export function DetalleReserva({ reserva, onCerrar }: { reserva: ReservaAdmin; o
       puedeVerPagos ? supabase.from('comprobantes').select('*').eq('reserva_id', reserva.id).order('created_at', { ascending: false }) : Promise.resolve({ data: [] }),
       puedeVerPagos ? supabase.from('pagos').select('*, validador:usuarios!pagos_validado_por_fkey(nombre), revertidor:usuarios!pagos_revertido_por_fkey(nombre)').eq('reserva_id', reserva.id).order('created_at') : Promise.resolve({ data: [] }),
       supabase.from('historial_reservas').select('*, usuario:usuarios(nombre)').eq('reserva_id', reserva.id).order('id'),
-      supabase.from('reservas').select('estado').eq('id', reserva.id).single(),
+      supabase.from('reservas').select('estado, motivo').eq('id', reserva.id).single(),
     ]);
     setComps((c.data ?? []) as Comprobante[]);
     setPagos((p.data ?? []) as unknown as Pago[]);
     setHist((h.data ?? []) as unknown as Hist[]);
-    if (r.data) setEstado(r.data.estado);
+    if (r.data) { setEstado(r.data.estado); setMotivoActual(r.data.motivo); }
   }, [reserva.id, puedeVerPagos]);
 
   useEffect(() => {
@@ -207,6 +225,11 @@ export function DetalleReserva({ reserva, onCerrar }: { reserva: ReservaAdmin; o
         {puedeValidar && abiertaSinPago && <Button variant="outlined" onClick={() => setDialogo('manual')}>Confirmar pago manual</Button>}
         {puedeValidar && abiertaSinPago && <Button color="error" onClick={() => setDialogo('cancelar')}>Cancelar reserva</Button>}
         {puedeValidar && estado === 'pagado' && <Button color="error" onClick={() => setDialogo('revertir')}>Revertir pago (ajuste)</Button>}
+        {enlaceWhatsApp(reserva, estado, motivoActual) && (
+          <Button variant="outlined" color="success" href={enlaceWhatsApp(reserva, estado, motivoActual)!} target="_blank" rel="noopener noreferrer">
+            Avisar por WhatsApp
+          </Button>
+        )}
         <Box sx={{ flex: 1 }} />
         <Button onClick={onCerrar}>Cerrar</Button>
       </DialogActions>
