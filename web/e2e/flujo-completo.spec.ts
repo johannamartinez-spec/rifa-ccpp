@@ -143,6 +143,7 @@ test('12, 7-8, 9-10: Tesorería aprueba y rechaza pagos', async ({ page }) => {
   await ingresar(page, 'tesorera@e2e.test');
   await expect(page.getByRole('heading', { name: 'Inicio' })).toBeVisible();
   await page.getByRole('button', { name: 'Abrir menú' }).click();
+  await page.getByRole('button', { name: 'Rifas', exact: true }).click(); // sección plegable
   await page.getByRole('link', { name: 'Pagos y comprobantes' }).click();
   await expect(page.getByRole('heading', { name: 'Pagos y comprobantes' })).toBeVisible();
 

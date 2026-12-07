@@ -19,8 +19,19 @@ test('inicio con resumen general y menú ordenado por secciones', async ({ page 
   await ingresar(page);
   for (const t of ['Caja', 'Socios y cuotas', 'Rifas', 'Poleras']) await expect(page.getByRole('heading', { name: t, exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Abrir menú' }).click();
-  for (const g of ['Tesorería', 'Poleras', 'Rifas', 'Administración']) await expect(page.getByText(g, { exact: true }).last()).toBeVisible();
+  for (const g of ['Tesorería', 'Poleras', 'Rifas', 'Administración']) await expect(page.getByRole('button', { name: g, exact: true })).toBeVisible();
+  // Tesorería abierta; las demás secciones plegadas hasta tocarlas
+  await expect(page.getByRole('link', { name: 'Libro de caja' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ventas y stock' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Poleras', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Ventas y stock' })).toBeVisible();
+  await page.getByRole('button', { name: 'Tesorería', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Libro de caja' })).toHaveCount(0);
+  // se recuerda al volver
+  await page.reload();
+  await page.getByRole('button', { name: 'Abrir menú' }).click();
+  await expect(page.getByRole('link', { name: 'Ventas y stock' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Libro de caja' })).toHaveCount(0);
 });
 
 test('crear tallas, recibir stock, vender, entregar y ver el ingreso en la caja', async ({ page }) => {

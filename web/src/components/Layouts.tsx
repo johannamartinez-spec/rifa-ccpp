@@ -8,6 +8,8 @@ import GroupIcon from '@mui/icons-material/Group';
 import HistoryIcon from '@mui/icons-material/History';
 import ListAltIcon from '@mui/icons-material/ListAlt';
 import HomeIcon from '@mui/icons-material/Home';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import CheckroomIcon from '@mui/icons-material/Checkroom';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import Diversity3Icon from '@mui/icons-material/Diversity3';
@@ -20,7 +22,7 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import PeopleIcon from '@mui/icons-material/People';
 import SettingsIcon from '@mui/icons-material/Settings';
 import {
-  AppBar, Box, Container, Divider, Drawer, IconButton, Link, List, ListItemButton, ListItemIcon, ListItemText, ListSubheader, Toolbar, Typography, useMediaQuery,
+  AppBar, Box, Collapse, Container, Divider, Drawer, IconButton, Link, List, ListItemButton, ListItemIcon, ListItemText, Toolbar, Typography, useMediaQuery,
 } from '@mui/material';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link as RLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -109,6 +111,20 @@ function LayoutAdmin() {
   // cerrar el menú lateral en cada cambio de página (celulares)
   useEffect(() => { setAbierto(false); }, [loc.pathname]);
   const items = MENU.filter((m) => tieneAlguno(auth.tiene, m.p));
+  const activo = items.map((x) => x.a).filter((a) => (a === '/admin' ? loc.pathname === '/admin' : loc.pathname === a || loc.pathname.startsWith(`${a}/`)))
+    .sort((a, b) => b.length - a.length)[0];
+  const grupos = [...new Set(items.map((m) => m.g).filter(Boolean))];
+  const grupoActivo = items.find((m) => m.a === activo)?.g;
+  const [gruposAbiertos, setGruposAbiertos] = useState<Record<string, boolean>>(() => {
+    try { return JSON.parse(localStorage.getItem('ccpp_menu_grupos') ?? '{}') as Record<string, boolean>; } catch { return {}; }
+  });
+  const alternarGrupo = (g: string, v: boolean) => setGruposAbiertos((x) => {
+    const n = { ...x, [g]: v };
+    try { localStorage.setItem('ccpp_menu_grupos', JSON.stringify(n)); } catch { /* sin almacenamiento */ }
+    return n;
+  });
+  // Al entrar a una página de un grupo cerrado, ese grupo se abre
+  useEffect(() => { if (grupoActivo && gruposAbiertos[grupoActivo] === false) alternarGrupo(grupoActivo, true); }, [grupoActivo]); // eslint-disable-line react-hooks/exhaustive-deps
   const menu = (
     <Box sx={{ width: 260 }} role="navigation" aria-label="Menú administrativo">
       <Box sx={{ p: 2 }}>
@@ -117,17 +133,31 @@ function LayoutAdmin() {
       </Box>
       <Divider />
       <List>
-        {items.map((m, k) => (
-          <Fragment key={m.a}>
-            {m.g && m.g !== items[k - 1]?.g && (
-              <ListSubheader disableSticky sx={{ lineHeight: '32px', mt: 1, fontWeight: 800, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, bgcolor: 'transparent' }}>{m.g}</ListSubheader>
-            )}
-          <ListItemButton component={RLink} to={m.a} selected={m.a === items.map((x) => x.a).filter((a) => (a === '/admin' ? loc.pathname === '/admin' : loc.pathname === a || loc.pathname.startsWith(`${a}/`))).sort((a, b) => b.length - a.length)[0]} onClick={() => setAbierto(false)}>
+        {items.filter((m) => !m.g).map((m) => (
+          <ListItemButton key={m.a} component={RLink} to={m.a} selected={m.a === activo} onClick={() => setAbierto(false)}>
             <ListItemIcon>{m.i}</ListItemIcon>
             <ListItemText primary={m.t} />
           </ListItemButton>
-          </Fragment>
         ))}
+        {grupos.map((g) => {
+          const abiertoG = gruposAbiertos[g] ?? (g === grupoActivo || g === 'Tesorería');
+          return (
+            <Fragment key={g}>
+              <ListItemButton onClick={() => alternarGrupo(g, !abiertoG)} aria-expanded={abiertoG} sx={{ mt: 0.5, py: 0.5 }}>
+                <ListItemText primary={g} primaryTypographyProps={{ fontWeight: 800, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, color: 'text.secondary' }} />
+                {abiertoG ? <ExpandLessIcon fontSize="small" color="action" /> : <ExpandMoreIcon fontSize="small" color="action" />}
+              </ListItemButton>
+              <Collapse in={abiertoG} timeout="auto" unmountOnExit>
+                {items.filter((m) => m.g === g).map((m) => (
+                  <ListItemButton key={m.a} component={RLink} to={m.a} selected={m.a === activo} onClick={() => setAbierto(false)} sx={{ pl: 3 }}>
+                    <ListItemIcon>{m.i}</ListItemIcon>
+                    <ListItemText primary={m.t} />
+                  </ListItemButton>
+                ))}
+              </Collapse>
+            </Fragment>
+          );
+        })}
         <Divider sx={{ my: 1 }} />
         <ListItemButton onClick={async () => { await auth.salir(); nav('/admin/ingresar'); }}>
           <ListItemIcon><LogoutIcon /></ListItemIcon>
