@@ -87,3 +87,11 @@ describe('fecha sin hora', () => {
     expect(fecha(null)).toBe('—');
   });
 });
+
+describe('clp', () => {
+  it('formatea negativos con el signo antes del $', async () => {
+    const { clp } = await import('./formato');
+    expect(clp(-500)).toBe('-$500');
+    expect(clp(12500)).toBe('$12.500');
+  });
+});

@@ -40,7 +40,7 @@ export interface EstadoCuenta {
 export interface Movimiento {
   id: string; fecha: string; tipo: 'ingreso' | 'egreso'; monto: number; actividad_id: string; descripcion: string;
   medio: Medio; persona: string | null; documento: string | null; comprobante_path: string | null;
-  origen: 'manual' | 'aporte' | 'cuota' | 'polera' | 'importacion'; anulado_at: string | null; motivo_anulacion: string | null;
+  origen: 'manual' | 'aporte' | 'cuota' | 'polera' | 'rifa' | 'importacion'; anulado_at: string | null; motivo_anulacion: string | null;
   created_at: string;
 }
 export interface Actividad { id: string; nombre: string; sistema: boolean; activa: boolean }
@@ -77,7 +77,7 @@ export async function prepararArchivo(f: File): Promise<{ blob: Blob; ext: 'jpg'
 }
 
 /** Sube un respaldo al bucket privado de tesorería y devuelve su ruta. */
-export async function subirRespaldo(prefijo: 'caja' | 'cuotas', f: File): Promise<string> {
+export async function subirRespaldo(prefijo: 'caja' | 'cuotas' | 'poleras', f: File): Promise<string> {
   const { blob, ext } = await prepararArchivo(f);
   const ruta = `${prefijo}/${hoyChile().slice(0, 4)}/${crypto.randomUUID()}.${ext}`;
   const { error } = await supabase.storage.from('tesoreria').upload(ruta, blob, {

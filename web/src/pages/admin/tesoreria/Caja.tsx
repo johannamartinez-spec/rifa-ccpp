@@ -7,6 +7,7 @@ import {
   Grid, InputAdornment, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography, useMediaQuery, useTheme,
 } from '@mui/material';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Cargando, Confirmar, ErrorCaja, useAviso } from '../../../components/comunes';
 import { useAuth } from '../../../lib/auth';
 import { mensajeError } from '../../../lib/errores';
@@ -16,7 +17,7 @@ import { rpc, supabase } from '../../../lib/supabase';
 import { type Actividad, hoyChile, MEDIOS, type Medio, type Movimiento, subirRespaldo, verRespaldo } from '../../../lib/tesoreria';
 
 type Modo = 'ingreso' | 'egreso' | 'aporte';
-const ORIGEN: Record<Movimiento['origen'], string> = { manual: '', aporte: 'Aporte', cuota: 'Cuota', polera: 'Polera', importacion: 'Historial' };
+const ORIGEN: Record<Movimiento['origen'], string> = { manual: '', aporte: 'Aporte', cuota: 'Cuota', polera: 'Polera', rifa: 'Rifa', importacion: 'Historial' };
 
 export default function Caja() {
   const auth = useAuth();
@@ -26,7 +27,9 @@ export default function Caja() {
   const [actividades, setActividades] = useState<Actividad[]>([]);
   const [filtroAct, setFiltroAct] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [nuevo, setNuevo] = useState<Modo | null>(null);
+  const [params, setParams] = useSearchParams();
+  const [nuevo, setNuevo] = useState<Modo | null>(() => (['ingreso', 'egreso', 'aporte'].includes(params.get('nuevo') ?? '') && puede ? params.get('nuevo') as Modo : null));
+  useEffect(() => { if (params.get('nuevo')) setParams({}, { replace: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [ver, setVer] = useState<Movimiento | null>(null);
 
   const cargar = useCallback(async () => {
@@ -240,7 +243,7 @@ function DetalleMovimiento({ m, actividades, puede, onCerrar }: { m: Movimiento;
   const [editar, setEditar] = useState(false);
   const [anular, setAnular] = useState(false);
   const act = actividades.find((a) => a.id === m.actividad_id)?.nombre;
-  const editable = puede && !m.anulado_at && !['cuota', 'polera'].includes(m.origen);
+  const editable = puede && !m.anulado_at && !['cuota', 'polera', 'rifa'].includes(m.origen);
   if (editar) return <FormMovimiento modo={m.origen === 'aporte' ? 'aporte' : m.tipo} actividades={actividades} inicial={m} onCerrar={onCerrar} />;
   return (
     <Dialog open onClose={() => onCerrar(false)} fullWidth maxWidth="sm">
@@ -252,7 +255,7 @@ function DetalleMovimiento({ m, actividades, puede, onCerrar }: { m: Movimiento;
           {m.descripcion && <Typography><b>Descripción:</b> {m.descripcion}</Typography>}
           {m.persona && <Typography><b>{m.tipo === 'ingreso' ? 'De' : 'A'}:</b> {m.persona}</Typography>}
           <Typography><b>Medio:</b> {MEDIOS[m.medio]}{m.documento ? ` · ${m.documento}` : ''}</Typography>
-          {m.origen === 'cuota' && <Alert severity="info" sx={{ mt: 1 }}>Ingreso generado por un pago de cuota. Para corregirlo, anule el pago en la ficha del socio.</Alert>}
+          {['cuota', 'polera', 'rifa'].includes(m.origen) && <Alert severity="info" sx={{ mt: 1 }}>Ingreso generado automáticamente {m.origen === 'cuota' ? 'por un pago de cuota (se corrige en la ficha del socio)' : m.origen === 'polera' ? 'por una venta de poleras (se corrige en Poleras)' : 'por un pago de rifa (se corrige en Pagos y comprobantes)'}.</Alert>}
           {m.anulado_at && <Alert severity="warning" sx={{ mt: 1 }}>Anulado: {m.motivo_anulacion}</Alert>}
           {m.comprobante_path && <Button sx={{ mt: 1, alignSelf: 'flex-start' }} variant="outlined" onClick={() => verRespaldo(m.comprobante_path!).catch((e) => avisar(mensajeError(e), 'error'))}>Ver foto o PDF</Button>}
         </Stack>

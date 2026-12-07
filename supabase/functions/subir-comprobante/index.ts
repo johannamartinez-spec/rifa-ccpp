@@ -1,8 +1,10 @@
 /**
- * POST multipart/form-data { codigo, telefono, archivo }
- * Público (el comprador no tiene cuenta). Valida el archivo en el servidor,
- * lo guarda en el bucket PRIVADO "comprobantes" con nombre generado y lo
- * registra en la base de datos de forma transaccional.
+ * POST multipart/form-data. Público (quien sube no tiene cuenta del panel).
+ * Valida el archivo en el servidor (tipo real por contenido, tamaño), lo guarda
+ * en un bucket PRIVADO con nombre generado y lo registra en la base de datos.
+ *   tipo=rifa (por defecto) { codigo, telefono, archivo }            -> bucket comprobantes
+ *   tipo=socio  { token, monto, fecha, medio, observacion, archivo }  -> tesoreria/portal/…
+ *   tipo=polera { codigo, telefono, archivo }                         -> tesoreria/tienda/…
  */
 import { CODIGO_RESERVA, MAX_BYTES, normalizarTelefono, sha256Hex, validarComprobante } from '../_shared/archivos.ts';
 import { clienteServicio, cors, ErrorHttp, manejarError, responder } from '../_shared/servidor.ts';
@@ -15,6 +17,8 @@ Deno.serve(async (req) => {
     if (largo > MAX_BYTES + 64 * 1024) throw new ErrorHttp(413, 'El archivo supera el máximo de 5 MB.');
 
     const form = await req.formData();
+    const tipo = String(form.get('tipo') ?? 'rifa');
+    if (tipo === 'socio' || tipo === 'polera') return await subirTesoreria(req, form, tipo);
     const codigo = String(form.get('codigo') ?? '').trim().toUpperCase();
     const telefono = normalizarTelefono(String(form.get('telefono') ?? ''));
     const archivo = form.get('archivo');
@@ -60,3 +64,48 @@ Deno.serve(async (req) => {
     return manejarError(req, e);
   }
 });
+
+/** Comprobantes de socios (portal) y de pedidos de poleras (tienda). */
+async function subirTesoreria(req: Request, form: FormData, tipo: 'socio' | 'polera'): Promise<Response> {
+  const archivo = form.get('archivo');
+  if (!(archivo instanceof File)) throw new ErrorHttp(400, 'Debe adjuntar el comprobante.');
+  const bytes = new Uint8Array(await archivo.arrayBuffer());
+  const v = validarComprobante(archivo.name, archivo.type, bytes);
+  if (!v.ok) throw new ErrorHttp(422, v.error);
+  const sb = clienteServicio();
+
+  // Verificación barata antes de almacenar
+  if (tipo === 'socio') {
+    const token = String(form.get('token') ?? '');
+    if (!/^[0-9a-f]{64}$/.test(token)) throw new ErrorHttp(401, 'Su sesión venció. Vuelva a ingresar.');
+  } else {
+    const codigo = String(form.get('codigo') ?? '').trim().toUpperCase();
+    if (!/^POL-[A-Z0-9]{6}$/.test(codigo) || !normalizarTelefono(String(form.get('telefono') ?? ''))) {
+      throw new ErrorHttp(400, 'Código de pedido o celular inválido.');
+    }
+  }
+
+  const anio = new Date().getUTCFullYear();
+  const ext = v.extension === 'jpeg' ? 'jpg' : v.extension;
+  const ruta = `${tipo === 'socio' ? 'portal' : 'tienda'}/${anio}/${crypto.randomUUID()}.${ext}`;
+  const { error: e1 } = await sb.storage.from('tesoreria').upload(ruta, bytes, { contentType: v.mime, upsert: false, cacheControl: 'private, max-age=0' });
+  if (e1) throw new Error(`Storage: ${e1.message}`);
+
+  const { data, error } = tipo === 'socio'
+    ? await sb.rpc('informar_pago_socio', {
+      p_token: String(form.get('token')), p_monto: Number(form.get('monto') ?? 0), p_fecha: String(form.get('fecha') ?? ''),
+      p_medio: String(form.get('medio') ?? 'transferencia'), p_observacion: String(form.get('observacion') ?? ''), p_path: ruta,
+    })
+    : await sb.rpc('registrar_comprobante_polera', {
+      p_codigo: String(form.get('codigo')).trim().toUpperCase(), p_telefono: normalizarTelefono(String(form.get('telefono'))), p_path: ruta,
+    });
+  if (error) {
+    await sb.storage.from('tesoreria').remove([ruta]);
+    const m = error.message ?? '';
+    if (m.startsWith('SESION_VENCIDA')) throw new ErrorHttp(401, 'Su sesión venció. Vuelva a ingresar.');
+    if (m.startsWith('PEDIDO_NO_ENCONTRADO')) throw new ErrorHttp(404, 'No encontramos un pedido con ese código y celular.');
+    if (m.startsWith('VALIDACION:')) throw new ErrorHttp(409, m.replace('VALIDACION:', '').trim());
+    throw new Error(m);
+  }
+  return responder(req, { ok: true, ...(data as Record<string, unknown>) });
+}

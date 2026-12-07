@@ -2,8 +2,12 @@
 
 const ZONA = 'America/Santiago';
 
-export const clp = (n: number | null | undefined) =>
-  new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(Number(n ?? 0));
+const FORMATO_CLP = new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 });
+/** $12.500 · negativos como -$500 (no "$-500"). */
+export const clp = (n: number | null | undefined) => {
+  const v = Number(n ?? 0);
+  return v < 0 ? `-${FORMATO_CLP.format(-v)}` : FORMATO_CLP.format(v);
+};
 
 export const numeroCL = (n: number | null | undefined) => new Intl.NumberFormat('es-CL').format(Number(n ?? 0));
 

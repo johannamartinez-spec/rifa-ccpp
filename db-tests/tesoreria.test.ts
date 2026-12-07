@@ -170,7 +170,7 @@ describe('Libro de caja', () => {
     expect(m).toEqual({ persona: 'Anónimo', nombre: 'Aportes' });
     await esperaError(como(tesorera, `select public.registrar_movimiento($1)`, [JSON.stringify({ tipo: 'egreso', origen: 'aporte', monto: 2000 })]), 'un aporte es un ingreso');
     const [c] = await sql(`select id from public.movimientos where origen = 'cuota' limit 1`);
-    await esperaError(como(tesorera, `select public.editar_movimiento($1, '{"monto": 1}')`, [c.id]), 'anule el pago');
+    await esperaError(como(tesorera, `select public.editar_movimiento($1, '{"monto": 1}')`, [c.id]), 'viene de un pago');
   });
 
   it('importa movimientos de una planilla sin duplicar', async () => {

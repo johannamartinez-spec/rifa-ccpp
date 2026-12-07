@@ -12,6 +12,7 @@ import { clp, fecha } from '../../../lib/formato';
 import { exportarExcel } from '../../../lib/reportes';
 import { rpc } from '../../../lib/supabase';
 import type { EstadoCuenta, SocioResumen } from '../../../lib/tesoreria';
+import PorRevisarSocios from './PorRevisarSocios';
 
 type Filtro = 'activos' | 'morosos' | 'al_dia' | 'regularizar' | 'retirados' | 'todos';
 
@@ -54,6 +55,7 @@ export default function Socios() {
           {cuenta.activos} activos · {cuenta.al_dia} al día · {cuenta.morosos} con deuda ({clp(cuenta.deuda)} en cuotas vencidas)
         </Typography>
       )}
+      {lista && <PorRevisarSocios socios={lista} onCambio={cargar} />}
       <TextField size="small" fullWidth label="Buscar por nombre, N° o RUT" value={q} onChange={(e) => setQ(e.target.value)} sx={{ mb: 1 }} />
       <Box sx={{ overflowX: 'auto', mb: 2 }}>
         <ToggleButtonGroup exclusive size="small" value={filtro} onChange={(_, v) => v && setFiltro(v)}>

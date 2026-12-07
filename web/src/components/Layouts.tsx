@@ -7,6 +7,8 @@ import DashboardIcon from '@mui/icons-material/Dashboard';
 import GroupIcon from '@mui/icons-material/Group';
 import HistoryIcon from '@mui/icons-material/History';
 import ListAltIcon from '@mui/icons-material/ListAlt';
+import HomeIcon from '@mui/icons-material/Home';
+import CheckroomIcon from '@mui/icons-material/Checkroom';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import Diversity3Icon from '@mui/icons-material/Diversity3';
 import InsightsIcon from '@mui/icons-material/Insights';
@@ -18,9 +20,9 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import PeopleIcon from '@mui/icons-material/People';
 import SettingsIcon from '@mui/icons-material/Settings';
 import {
-  AppBar, Box, Container, Divider, Drawer, IconButton, Link, List, ListItemButton, ListItemIcon, ListItemText, Toolbar, Typography, useMediaQuery,
+  AppBar, Box, Container, Divider, Drawer, IconButton, Link, List, ListItemButton, ListItemIcon, ListItemText, ListSubheader, Toolbar, Typography, useMediaQuery,
 } from '@mui/material';
-import { Suspense, useEffect, useState, type ReactNode } from 'react';
+import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link as RLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { supabase } from '../lib/supabase';
@@ -49,7 +51,7 @@ export function LayoutPublico() {
             </Typography>
             <Typography variant="caption" sx={{ opacity: 0.85 }} noWrap display="block">{cfg['institucion.colegio']}</Typography>
           </Box>
-          <Link component={RLink} to="/reserva" color="inherit" underline="always" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Mi reserva</Link>
+          <Link component={RLink} to="/socios" color="inherit" underline="always" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Socios</Link>
         </Toolbar>
       </AppBar>
       <Box component="main" sx={{ flex: 1 }}>
@@ -57,30 +59,35 @@ export function LayoutPublico() {
       </Box>
       <Box component="footer" sx={{ py: 3, px: 2, textAlign: 'center', color: 'text.secondary', fontSize: 14 }}>
         <div>{cfg['institucion.contacto'] && <>Contacto: {cfg['institucion.contacto']} · </>}<Link component={RLink} to="/privacidad">Política de privacidad</Link></div>
-        <div style={{ marginTop: 6 }}><Link component={RLink} to="/admin" color="inherit" underline="hover" sx={{ fontSize: 12 }}>Acceso Tesorería</Link></div>
+        <div style={{ marginTop: 6 }}>
+          <Link component={RLink} to="/reserva">Mi reserva de rifa</Link> · <Link component={RLink} to="/tienda/pedido">Mi pedido de poleras</Link>
+        </div>
+        <div style={{ marginTop: 6 }}><Link component={RLink} to="/admin" color="inherit" underline="hover" sx={{ fontSize: 12 }}>Acceso directiva</Link></div>
       </Box>
     </Box>
   );
 }
 
-const MENU: { a: string; t: string; i: ReactNode; p: string | string[] }[] = [
-  { a: '/admin', t: 'Resumen', i: <DashboardIcon />, p: 'reportes.ver' },
-  { a: '/admin/caja', t: 'Libro de caja', i: <MenuBookIcon />, p: 'tesoreria.ver' },
-  { a: '/admin/socios', t: 'Socios y cuotas', i: <Diversity3Icon />, p: 'tesoreria.ver' },
-  { a: '/admin/tesoreria', t: 'Resumen tesorería', i: <InsightsIcon />, p: 'tesoreria.ver' },
-  { a: '/admin/tesoreria/importar', t: 'Importar planillas', i: <UploadFileIcon />, p: 'tesoreria.gestionar' },
-  { a: '/admin/tesoreria/configuracion', t: 'Cuotas y actividades', i: <TuneIcon />, p: 'tesoreria.ver' },
-  { a: '/admin/rifas', t: 'Rifas', i: <ConfirmationNumberIcon />, p: 'rifas.ver' },
-  { a: '/admin/pagos', t: 'Pagos y comprobantes', i: <AccountBalanceIcon />, p: 'pagos.ver' },
-  { a: '/admin/compradores', t: 'Compradores', i: <PeopleIcon />, p: 'compradores.ver' },
-  { a: '/admin/talonarios', t: 'Listas por vendedor', i: <ListAltIcon />, p: ['rifas.gestionar', 'pagos.validar', 'reportes.ver'] },
-  { a: '/admin/sorteos', t: 'Sorteos y premios', i: <CasinoIcon />, p: ['sorteos.ejecutar', 'premios.entregar', 'reportes.ver'] },
-  { a: '/admin/reportes', t: 'Reportes', i: <AssessmentIcon />, p: 'reportes.ver' },
-  { a: '/admin/drive', t: 'Respaldo Drive', i: <CloudSyncIcon />, p: 'drive.gestionar' },
-  { a: '/admin/notificaciones', t: 'Notificaciones', i: <NotificationsIcon />, p: 'notificaciones.gestionar' },
-  { a: '/admin/usuarios', t: 'Usuarios y roles', i: <GroupIcon />, p: 'usuarios.gestionar' },
-  { a: '/admin/auditoria', t: 'Bitácora', i: <HistoryIcon />, p: 'auditoria.ver' },
-  { a: '/admin/configuracion', t: 'Configuración', i: <SettingsIcon />, p: 'configuracion.gestionar' },
+const MENU: { a: string; t: string; i: ReactNode; p: string | string[]; g: string }[] = [
+  { g: '', a: '/admin', t: 'Inicio', i: <HomeIcon />, p: ['tesoreria.ver', 'reportes.ver', 'pagos.ver', 'rifas.ver'] },
+  { g: 'Tesorería', a: '/admin/caja', t: 'Libro de caja', i: <MenuBookIcon />, p: 'tesoreria.ver' },
+  { g: 'Tesorería', a: '/admin/socios', t: 'Socios y cuotas', i: <Diversity3Icon />, p: 'tesoreria.ver' },
+  { g: 'Tesorería', a: '/admin/tesoreria', t: 'Resumen tesorería', i: <InsightsIcon />, p: 'tesoreria.ver' },
+  { g: 'Poleras', a: '/admin/poleras', t: 'Ventas y stock', i: <CheckroomIcon />, p: 'tesoreria.ver' },
+  { g: 'Rifas', a: '/admin/rifas/resumen', t: 'Resumen rifas', i: <DashboardIcon />, p: 'reportes.ver' },
+  { g: 'Rifas', a: '/admin/rifas', t: 'Rifas', i: <ConfirmationNumberIcon />, p: 'rifas.ver' },
+  { g: 'Rifas', a: '/admin/pagos', t: 'Pagos y comprobantes', i: <AccountBalanceIcon />, p: 'pagos.ver' },
+  { g: 'Rifas', a: '/admin/compradores', t: 'Compradores', i: <PeopleIcon />, p: 'compradores.ver' },
+  { g: 'Rifas', a: '/admin/talonarios', t: 'Listas por vendedor', i: <ListAltIcon />, p: ['rifas.gestionar', 'pagos.validar', 'reportes.ver'] },
+  { g: 'Rifas', a: '/admin/sorteos', t: 'Sorteos y premios', i: <CasinoIcon />, p: ['sorteos.ejecutar', 'premios.entregar', 'reportes.ver'] },
+  { g: 'Rifas', a: '/admin/reportes', t: 'Reportes de rifas', i: <AssessmentIcon />, p: 'reportes.ver' },
+  { g: 'Administración', a: '/admin/tesoreria/importar', t: 'Importar planillas', i: <UploadFileIcon />, p: 'tesoreria.gestionar' },
+  { g: 'Administración', a: '/admin/tesoreria/configuracion', t: 'Cuotas y actividades', i: <TuneIcon />, p: 'tesoreria.ver' },
+  { g: 'Administración', a: '/admin/drive', t: 'Respaldo Drive', i: <CloudSyncIcon />, p: 'drive.gestionar' },
+  { g: 'Administración', a: '/admin/notificaciones', t: 'Notificaciones', i: <NotificationsIcon />, p: 'notificaciones.gestionar' },
+  { g: 'Administración', a: '/admin/usuarios', t: 'Usuarios y roles', i: <GroupIcon />, p: 'usuarios.gestionar' },
+  { g: 'Administración', a: '/admin/auditoria', t: 'Bitácora', i: <HistoryIcon />, p: 'auditoria.ver' },
+  { g: 'Administración', a: '/admin/configuracion', t: 'Configuración', i: <SettingsIcon />, p: 'configuracion.gestionar' },
 ];
 
 export function RequiereAdmin() {
@@ -110,11 +117,16 @@ function LayoutAdmin() {
       </Box>
       <Divider />
       <List>
-        {items.map((m) => (
-          <ListItemButton key={m.a} component={RLink} to={m.a} selected={m.a === items.map((x) => x.a).filter((a) => (a === '/admin' ? loc.pathname === '/admin' : loc.pathname === a || loc.pathname.startsWith(`${a}/`))).sort((a, b) => b.length - a.length)[0]} onClick={() => setAbierto(false)}>
+        {items.map((m, k) => (
+          <Fragment key={m.a}>
+            {m.g && m.g !== items[k - 1]?.g && (
+              <ListSubheader disableSticky sx={{ lineHeight: '32px', mt: 1, fontWeight: 800, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, bgcolor: 'transparent' }}>{m.g}</ListSubheader>
+            )}
+          <ListItemButton component={RLink} to={m.a} selected={m.a === items.map((x) => x.a).filter((a) => (a === '/admin' ? loc.pathname === '/admin' : loc.pathname === a || loc.pathname.startsWith(`${a}/`))).sort((a, b) => b.length - a.length)[0]} onClick={() => setAbierto(false)}>
             <ListItemIcon>{m.i}</ListItemIcon>
             <ListItemText primary={m.t} />
           </ListItemButton>
+          </Fragment>
         ))}
         <Divider sx={{ my: 1 }} />
         <ListItemButton onClick={async () => { await auth.salir(); nav('/admin/ingresar'); }}>

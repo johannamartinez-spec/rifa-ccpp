@@ -122,7 +122,7 @@ test('11: sin sesión o sin permiso no se accede al panel', async ({ page }) => 
   await expect(page.getByText('Correo o contraseña incorrectos.')).toBeVisible();
 
   await ingresar(page, 'presidenta@e2e.test');
-  await expect(page.getByRole('heading', { name: 'Resumen' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Inicio' })).toBeVisible();
   await page.goto('/admin/pagos');
   await expect(page.getByText(/No tiene permiso para ver esta sección/)).toBeVisible();
   // ni siquiera manipulando la API: la base de datos devuelve 0 compradores
@@ -141,7 +141,7 @@ test('12, 7-8, 9-10: Tesorería aprueba y rechaza pagos', async ({ page }) => {
   await q(`select public.registrar_comprobante($1, '+56922223333', 'x/rechazo.png', 'rechazo.png', 'image/png', 100, repeat('b',64))`, [r.codigo]);
 
   await ingresar(page, 'tesorera@e2e.test');
-  await expect(page.getByRole('heading', { name: 'Resumen' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Inicio' })).toBeVisible();
   await page.getByRole('button', { name: 'Abrir menú' }).click();
   await page.getByRole('link', { name: 'Pagos y comprobantes' }).click();
   await expect(page.getByRole('heading', { name: 'Pagos y comprobantes' })).toBeVisible();

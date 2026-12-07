@@ -43,15 +43,20 @@ export default function FichaSocio() {
   const [condonar, setCondonar] = useState<{ concepto: 'cuota' | 'regularizacion'; anio: number | null } | null>(null);
   const [inst, setInst] = useState({ centro: 'Centro de Padres', colegio: '' });
   const [rutas, setRutas] = useState<Record<string, string>>({});
+  const [acceso, setAcceso] = useState<{ tiene: boolean; debe_cambiar: boolean; ultimo_ingreso: string | null; bloqueado: boolean } | null>(null);
+  const [claveNueva, setClaveNueva] = useState<{ rut: string; clave: string } | null>(null);
+  const [quitarAcceso, setQuitarAcceso] = useState(false);
 
   const cargar = useCallback(async () => {
     setError(null);
     try {
-      const [cta, rs] = await Promise.all([
+      const [cta, ac, rs] = await Promise.all([
         rpc<EstadoCuenta>('estado_cuenta_socio', { p_socio_id: id }),
+        rpc<{ tiene: boolean; debe_cambiar: boolean; ultimo_ingreso: string | null; bloqueado: boolean } | null>('estado_acceso_socio', { p_socio_id: id }),
         supabase.from('pagos_cuota').select('id, comprobante_path').eq('socio_id', id).not('comprobante_path', 'is', null),
       ]);
       setC(cta);
+      setAcceso(ac);
       setRutas(Object.fromEntries((rs.data ?? []).map((x) => [x.id, x.comprobante_path as string])));
     } catch (e) { setError(mensajeError(e)); }
   }, [id]);
@@ -96,15 +101,35 @@ export default function FichaSocio() {
         </Stack>
       </CardContent></Card>
 
+      {s.estado === 'activo' && (
+        <Card variant="outlined" sx={{ mb: 2 }}><CardContent sx={{ py: 1.5, '&:last-child': { pb: 1.5 } }}>
+          <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
+            <Box sx={{ flex: 1, minWidth: 180 }}>
+              <Typography fontWeight={700}>Portal del socio</Typography>
+              <Typography variant="body2" color="text.secondary">
+                {!acceso ? (s.rut ? 'Sin acceso todavía' : 'Registre el RUT para darle acceso')
+                  : acceso.bloqueado ? 'Bloqueado por intentos fallidos (se libera solo en 15 min o con clave nueva)'
+                  : acceso.debe_cambiar ? 'Clave temporal enviada; aún no la cambia'
+                  : acceso.ultimo_ingreso ? `Activo · último ingreso ${fecha(acceso.ultimo_ingreso)}` : 'Activo'}
+              </Typography>
+            </Box>
+            {puede && s.rut && <Button size="small" variant="outlined" onClick={async () => {
+              try { setClaveNueva(await rpc('crear_acceso_socio', { p_socio_id: s.id })); await cargar(); } catch (e) { avisar(mensajeError(e), 'error'); }
+            }}>{acceso ? 'Nueva clave' : 'Dar acceso'}</Button>}
+            {puede && acceso && <Button size="small" color="error" onClick={() => setQuitarAcceso(true)}>Quitar acceso</Button>}
+          </Stack>
+        </CardContent></Card>
+      )}
+
       <Typography variant="h3" gutterBottom>Cuota anual por familia</Typography>
       <Card sx={{ mb: 2 }}>
         <Table size="small">
-          <TableHead><TableRow><TableCell>Año</TableCell><TableCell align="right">Valor</TableCell><TableCell align="right">Pagado</TableCell><TableCell>Estado</TableCell><TableCell /></TableRow></TableHead>
+          <TableHead><TableRow><TableCell>Año</TableCell><TableCell align="right" sx={{ display: { xs: 'none', sm: 'table-cell' } }}>Valor</TableCell><TableCell align="right">Pagado</TableCell><TableCell>Estado</TableCell><TableCell /></TableRow></TableHead>
           <TableBody>
             {c.anual.map((a) => (
               <TableRow key={a.anio}>
                 <TableCell><b>{a.anio}</b></TableCell>
-                <TableCell align="right">{clp(a.valor)}</TableCell>
+                <TableCell align="right" sx={{ display: { xs: 'none', sm: 'table-cell' } }}>{clp(a.valor)}</TableCell>
                 <TableCell align="right">{clp(a.pagado)}</TableCell>
                 <TableCell>
                   {a.condonado ? <Chip size="small" color="success" variant="outlined" label="Condonado" />
@@ -180,6 +205,29 @@ export default function FichaSocio() {
         </>
       )}
 
+      {claveNueva && (
+        <Dialog open onClose={() => setClaveNueva(null)} fullWidth maxWidth="xs">
+          <DialogTitle>Acceso al portal</DialogTitle>
+          <DialogContent>
+            <Typography>RUT: <b>{claveNueva.rut}</b></Typography>
+            <Typography>Clave temporal: <b style={{ fontSize: 20, letterSpacing: 2 }}>{claveNueva.clave}</b></Typography>
+            <Alert severity="info" sx={{ mt: 2 }}>Envíela ahora: por seguridad no se vuelve a mostrar. Al entrar, el socio crea su propia clave.</Alert>
+          </DialogContent>
+          <DialogActions sx={{ p: 2 }}>
+            <Button onClick={() => setClaveNueva(null)}>Cerrar</Button>
+            <Button variant="contained" color="success" startIcon={<WhatsAppIcon />} href={enlaceWhatsApp(s.telefono, [
+              `Hola ${s.nombre.split(' ')[0]}, le escribimos de Tesorería del ${inst.centro}.`,
+              'Ya puede revisar sus cuotas, pagos y recibos en el portal del socio:',
+              `${window.location.origin}/socios`,
+              `RUT: ${claveNueva.rut}`, `Clave temporal: ${claveNueva.clave}`,
+              'Al entrar le pediremos crear su propia clave. No comparta este mensaje.',
+            ].join('\n'))} target="_blank" rel="noopener">Enviar por WhatsApp</Button>
+          </DialogActions>
+        </Dialog>
+      )}
+      <Confirmar abierto={quitarAcceso} titulo="Quitar acceso al portal" peligro mensaje="El socio no podrá entrar al portal hasta que le dé acceso de nuevo."
+        onCancelar={() => setQuitarAcceso(false)}
+        onConfirmar={async () => { await rpc('quitar_acceso_socio', { p_socio_id: s.id }); setQuitarAcceso(false); await cargar(); }} />
       {pagar && <DialogoPago c={c} inst={inst} onCerrar={(ok) => { setPagar(false); if (ok) void cargar(); }} />}
       {editar && <FormSocio inicial={s} onCerrar={(r) => { setEditar(false); if (r) void cargar(); }} />}
       <Confirmar abierto={!!anular} titulo="Anular pago" peligro pedirMotivo="Motivo" minMotivo={10}

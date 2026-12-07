@@ -1,4 +1,7 @@
+import CheckroomIcon from '@mui/icons-material/Checkroom';
+import ConfirmationNumberIcon from '@mui/icons-material/ConfirmationNumber';
 import EventIcon from '@mui/icons-material/Event';
+import PersonIcon from '@mui/icons-material/Person';
 import { Box, Button, Card, CardActionArea, CardContent, CardMedia, Chip, Container, Grid, Stack, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -26,7 +29,27 @@ export default function Inicio() {
 
   return (
     <Container maxWidth="md" sx={{ py: 3 }}>
-      <Typography variant="h1" gutterBottom>Rifas solidarias</Typography>
+      <Grid container spacing={1.5} sx={{ mb: 4 }}>
+        {([
+          ['#rifas', <ConfirmationNumberIcon key="r" />, 'Comprar rifa', 'Elija sus números y pague por transferencia'],
+          ['/tienda', <CheckroomIcon key="p" />, 'Comprar poleras', 'Modelos y tallas disponibles'],
+          ['/socios', <PersonIcon key="s" />, 'Socios: mis cuotas', 'Ingrese con su RUT y clave'],
+        ] as [string, React.ReactNode, string, string][]).map(([a, i, t, d]) => (
+          <Grid item xs={12} sm={4} key={t}>
+            <Card sx={{ height: '100%' }}>
+              <CardActionArea {...(a.startsWith('#') ? { href: a } : { component: Link, to: a })} sx={{ height: '100%' }}>
+                <CardContent>
+                  <Stack direction="row" gap={1.5} alignItems="center">
+                    <Box sx={{ color: 'primary.main', display: 'flex', '& svg': { fontSize: 36 } }}>{i}</Box>
+                    <Box><Typography fontWeight={800} fontSize={18}>{t}</Typography><Typography variant="body2" color="text.secondary">{d}</Typography></Box>
+                  </Stack>
+                </CardContent>
+              </CardActionArea>
+            </Card>
+          </Grid>
+        ))}
+      </Grid>
+      <Typography variant="h1" gutterBottom id="rifas">Rifas solidarias</Typography>
       <Typography color="text.secondary" sx={{ mb: 3 }}>
         Elige tus números desde el celular, transfiere y envía tu comprobante. No necesitas crear una cuenta.
       </Typography>

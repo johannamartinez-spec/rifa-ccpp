@@ -80,3 +80,19 @@
 - Permisos: tesoreria.ver (tesorera, presidenta, auditor) y tesoreria.gestionar (tesorera). Preparado para el portal del socio (cada socio sólo ve su ficha; retirado pierde acceso).
 - Pruebas: DB 76/76, unitarias 33/33, E2E Chrome Android 13/13. Importación de las planillas reales verificada en base local (sin errores) y borrada después.
 - Pendiente: portal del socio (RUT + clave, formulario "actualiza tus datos"), tienda de poleras.
+
+## Inicio, menú por secciones y poleras (migración 0015, diciembre 2026)
+- /admin abre "Inicio": caja del mes y del año, socios al día/con deuda, rifas activas, poleras, y botones rápidos (Ingreso, Egreso, Pago de cuota, Venta de polera). El resumen de rifas pasó a /admin/rifas/resumen.
+- Menú agrupado: Tesorería · Poleras · Rifas · Administración.
+- Poleras: modelos con tallas (precio y stock por talla, color opcional); "Llegaron poleras" suma stock y registra el egreso; ventas desde el panel (pagada o por cobrar, entregada o no), WhatsApp de confirmación, anulación que devuelve stock; ajuste de inventario con motivo; historial de stock. Cada venta pagada es un ingreso automático en Caja (actividad Poleras); comprobantes a Drive en TESORERIA/VENTAS POLERAS/año/mes.
+- Pagos de rifas aprobados (desde esta versión) se anotan solos como ingreso en Caja, en la actividad "Rifa: <nombre>"; si se revierten, el ingreso queda anulado.
+- Pruebas: DB 86/86, unitarias 34/34, E2E 15/15.
+- Pendiente: tienda pública de poleras (compra por transferencia), portal del socio.
+
+## Portal del socio y tienda pública de poleras (migración 0016, diciembre 2026)
+- Sitio público con tres puertas: Comprar rifa · Comprar poleras · Socios: mis cuotas.
+- Portal del socio (/socios): entra con RUT + clave (bcrypt en la base; sesión de 8 h con token aleatorio guardado como SHA-256; bloqueo de 15 min tras 5 fallos; mensaje igual si el RUT no existe). Clave temporal creada por Tesorería desde la ficha y enviada por WhatsApp; el socio crea su clave al primer ingreso. Ve sus cuotas, pagos y recibos PDF; informa pagos con comprobante (queda "en revisión"). Socio retirado pierde el acceso al instante. Formulario público "Solicitar acceso" (/socios/solicitar) para reunir RUT y celular.
+- Tienda de poleras (/tienda): catálogo con disponibilidad, pedido que aparta el stock 60 min, código POL-XXXXXX, comprobante por código + celular (/tienda/pedido). Pedidos vencidos devuelven el stock solos.
+- La función subir-comprobante acepta tipo=socio y tipo=polera (validación de archivo en el servidor, bucket privado tesoreria/portal y tesoreria/tienda).
+- Panel: "Por revisar" en Socios (pagos informados y solicitudes), aprobación de pedidos web en Poleras, avisos en Inicio. Configuración: datos de transferencia y entrega de la tienda.
+- Pruebas: DB 98/98, unitarias 34/34, E2E 19/19 (Chrome Android).

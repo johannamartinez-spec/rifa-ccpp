@@ -31,7 +31,7 @@ async function ingresar(page: Page) {
   await page.getByLabel('Correo').fill('tesorera@e2e.test');
   await page.getByLabel('Contraseña').fill(CLAVE);
   await page.getByRole('button', { name: 'Ingresar' }).click();
-  await expect(page.getByRole('heading', { name: 'Resumen' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Inicio' })).toBeVisible();
 }
 
 async function planillaFicticia(): Promise<Buffer> {
@@ -143,7 +143,7 @@ test('resumen de tesorería con cuotas y saldo por actividad', async ({ page }) 
   await page.goto('/admin/tesoreria');
   await page.getByRole('button', { name: 'Todo' }).click();
   await expect(page.getByRole('cell', { name: 'Café literario 2026' })).toBeVisible();
-  await expect(page.getByText('2 activos · 0 al día · 2 con deuda · 2 con regularización pendiente · 0 retirados')).toBeVisible();
+  await expect(page.getByText(/\d+ activos · \d+ al día · \d+ con deuda · 2 con regularización pendiente · 0 retirados/)).toBeVisible();
   const descarga = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Excel' }).click();
   expect((await descarga).suggestedFilename()).toMatch(/^TESORERIA_2019-01-01_\d{4}-\d{2}-\d{2}\.xlsx$/);

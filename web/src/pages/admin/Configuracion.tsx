@@ -9,6 +9,8 @@ const TEXTOS: { clave: string; etiqueta: string; ayuda?: string }[] = [
   { clave: 'institucion.centro_padres', etiqueta: 'Nombre del Centro de Padres' },
   { clave: 'institucion.contacto', etiqueta: 'Contacto público (correo o teléfono de Tesorería)' },
   { clave: 'institucion.url_publica', etiqueta: 'URL pública de la aplicación', ayuda: 'Se usa en los enlaces de los correos. Ej: https://rifa-ccpp.vercel.app' },
+  { clave: 'poleras.info_pago', etiqueta: 'Tienda de poleras: datos para transferir', ayuda: 'Banco, tipo y N° de cuenta, RUT, nombre, correo. Vacío = se usan los de la última rifa' },
+  { clave: 'poleras.retiro', etiqueta: 'Tienda de poleras: cómo se entregan', ayuda: 'Ej: Se retiran en secretaría del colegio de lunes a viernes' },
   { clave: 'drive.cuenta_institucional', etiqueta: 'Correo de la cuenta Google institucional de Tesorería', ayuda: 'Sólo esta cuenta podrá conectarse para los respaldos en Drive' },
 ];
 
@@ -51,7 +53,7 @@ export default function Configuracion() {
         <Grid container spacing={2}>
           {TEXTOS.map((t) => (
             <Grid item xs={12} md={6} key={t.clave}>
-              <TextField label={t.etiqueta} helperText={t.ayuda} value={borrador[t.clave] ?? ''} onChange={(e) => setBorrador({ ...borrador, [t.clave]: e.target.value })} />
+              <TextField label={t.etiqueta} helperText={t.ayuda} multiline={t.clave === 'poleras.info_pago'} minRows={t.clave === 'poleras.info_pago' ? 3 : undefined} value={borrador[t.clave] ?? ''} onChange={(e) => setBorrador({ ...borrador, [t.clave]: e.target.value })} />
             </Grid>
           ))}
           <Grid item xs={12} md={6}>

@@ -80,7 +80,7 @@ test('enlace de la familia: anota ventas en efectivo', async ({ page }) => {
 
 test('Tesorería aprueba el pago del QR y confirma el dinero de la familia', async ({ page }) => {
   await ingresar(page, 'tesorera@e2e.test');
-  await expect(page.getByRole('heading', { name: 'Resumen' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Inicio' })).toBeVisible();
 
   // aprobar el comprobante del QR (flujo de pagos de siempre)
   await page.goto('/admin/pagos');
