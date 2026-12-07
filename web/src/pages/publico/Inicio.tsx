@@ -5,6 +5,7 @@ import PersonIcon from '@mui/icons-material/Person';
 import { Box, Button, Card, CardActionArea, CardContent, CardMedia, Chip, Container, Grid, Stack, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import Carrusel from '../../components/Carrusel';
 import { Cargando, ErrorCaja } from '../../components/comunes';
 import { mensajeError } from '../../lib/errores';
 import { ESTADO_RIFA } from '../../lib/estados';
@@ -29,6 +30,7 @@ export default function Inicio() {
 
   return (
     <Container maxWidth="md" sx={{ py: 3 }}>
+      <Carrusel />
       <Grid container spacing={1.5} sx={{ mb: 4 }}>
         {([
           ['#rifas', <ConfirmationNumberIcon key="r" />, 'Comprar rifa', 'Elija sus números y pague por transferencia'],

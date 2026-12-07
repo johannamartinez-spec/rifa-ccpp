@@ -16,6 +16,7 @@ import Diversity3Icon from '@mui/icons-material/Diversity3';
 import InsightsIcon from '@mui/icons-material/Insights';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import TuneIcon from '@mui/icons-material/Tune';
+import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary';
 import LogoutIcon from '@mui/icons-material/Logout';
 import MenuIcon from '@mui/icons-material/Menu';
 import NotificationsIcon from '@mui/icons-material/Notifications';
@@ -89,6 +90,7 @@ const MENU: { a: string; t: string; i: ReactNode; p: string | string[]; g: strin
   { g: 'Administración', a: '/admin/notificaciones', t: 'Notificaciones', i: <NotificationsIcon />, p: 'notificaciones.gestionar' },
   { g: 'Administración', a: '/admin/usuarios', t: 'Usuarios y roles', i: <GroupIcon />, p: 'usuarios.gestionar' },
   { g: 'Administración', a: '/admin/auditoria', t: 'Bitácora', i: <HistoryIcon />, p: 'auditoria.ver' },
+  { g: 'Administración', a: '/admin/portada', t: 'Fotos de la portada', i: <PhotoLibraryIcon />, p: 'configuracion.gestionar' },
   { g: 'Administración', a: '/admin/configuracion', t: 'Configuración', i: <SettingsIcon />, p: 'configuracion.gestionar' },
 ];
 

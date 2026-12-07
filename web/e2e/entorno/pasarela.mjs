@@ -124,7 +124,7 @@ http.createServer(async (req, res) => {
       }
       if (req.method === 'DELETE') { almacen.delete(clave); return json(res, 200, {}); }
     }
-    if (url.pathname === '/storage/v1/object/comprobantes' && req.method === 'DELETE') return json(res, 200, []);
+    if (/^\/storage\/v1\/object\/[^/]+$/.test(url.pathname) && req.method === 'DELETE') return json(res, 200, []);
     if (url.pathname === '/__pruebas/almacen') return json(res, 200, [...almacen.keys()]);
     return json(res, 404, { error: `ruta no emulada: ${req.method} ${url.pathname}` });
   } catch (e) {

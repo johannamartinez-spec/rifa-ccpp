@@ -411,7 +411,7 @@ describe('Casos 14, 15 y 16 — sorteo auditable', () => {
     expect(rf.estado).toBe('sorteada');
     // una rifa sorteada se puede ocultar de la portada (y volver a mostrar), pero no cambiar otros datos
     await como(tesorera, 'update public.rifas set oculta = true where id = $1', [rs.id]);
-    expect((await como(anon, 'select id from public.rifas where id = $1 and not oculta', [rs.id])).length).toBe(0);
+    expect((await como(anon(), 'select id from public.rifas where id = $1 and not oculta', [rs.id])).length).toBe(0);
     await como(tesorera, 'update public.rifas set oculta = false where id = $1', [rs.id]);
     await esperaError(como(tesorera, `update public.rifas set nombre = 'otro' where id = $1`, [rs.id]), 'sorteada');
     const [n] = await sql(`select count(*)::int c from public.notificaciones where tipo = 'resultado_sorteo' and rifa_id = $1`, [rs.id]);
@@ -471,7 +471,7 @@ describe('Lista blanca de privilegios (protección contra exposición accidental
         or has_table_privilege('anon', c.oid, 'delete') w
       from pg_class c join pg_namespace n on n.oid = c.relnamespace
       where n.nspname = 'public' and c.relkind in ('r','v') order by 1`);
-    expect(rows.filter((r: any) => r.s).map((r: any) => r.relname)).toEqual(['configuraciones', 'numeros', 'premios', 'rifas', 'sorteos']);
+    expect(rows.filter((r: any) => r.s).map((r: any) => r.relname)).toEqual(['configuraciones', 'fotos_portada', 'numeros', 'premios', 'rifas', 'sorteos']);
     expect(rows.filter((r: any) => r.w)).toHaveLength(0);
   });
   it('todas las tablas de public tienen RLS activo', async () => {

@@ -42,6 +42,7 @@ const Drive = lazy(() => import('./pages/admin/Drive'));
 const Notificaciones = lazy(() => import('./pages/admin/Notificaciones'));
 const Auditoria = lazy(() => import('./pages/admin/Auditoria'));
 const Configuracion = lazy(() => import('./pages/admin/Configuracion'));
+const FotosPortada = lazy(() => import('./pages/admin/FotosPortada'));
 
 export default function App() {
   if (configuracionFaltante) {
@@ -96,6 +97,7 @@ export default function App() {
           <Route path="notificaciones" element={<Permiso p="notificaciones.gestionar"><Notificaciones /></Permiso>} />
           <Route path="auditoria" element={<Permiso p="auditoria.ver"><Auditoria /></Permiso>} />
           <Route path="configuracion" element={<Permiso p="configuracion.gestionar"><Configuracion /></Permiso>} />
+          <Route path="portada" element={<Permiso p="configuracion.gestionar"><FotosPortada /></Permiso>} />
         </Route>
         <Route path="*" element={<LayoutPublico />}>
           <Route path="*" element={<Container sx={{ py: 6 }}><Alert severity="info">Página no encontrada.</Alert></Container>} />

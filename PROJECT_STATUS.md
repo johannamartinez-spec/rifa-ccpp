@@ -116,3 +116,9 @@
 ## Ocultar rifas de la portada (0019)
 - Columna `rifas.oculta`; botón "Ocultar de la página pública / Mostrar" en la ficha de la rifa (no borra nada; el enlace directo sigue funcionando). Chip "Oculta" en la lista de rifas.
 - Pruebas: DB 105/105 (con caso de rifa sorteada oculta), unitarias 35/35, E2E 21/21.
+
+## Carrusel de fotos en la portada (0020)
+- Tabla `fotos_portada` (RLS: público ve sólo visibles; gestiona `configuracion.gestionar`), archivos en `rifas-publico/portada/`.
+- Panel → Administración → Fotos de la portada: subir varias fotos (se achican a 1600 px), texto opcional, ordenar, ocultar, eliminar.
+- Portada: carrusel con avance cada 6 s, flechas, puntos y deslizar con el dedo; respeta "reducir movimiento".
+- Pruebas: DB 108/108, unitarias 35/35, E2E 22/22.
