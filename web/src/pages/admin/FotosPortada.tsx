@@ -88,7 +88,7 @@ export default function FotosPortada() {
         {fotos.map((f, k) => (
           <Grid item xs={12} sm={6} md={4} key={f.id}>
             <Card sx={{ opacity: f.activa ? 1 : 0.55 }}>
-              <Box component="img" src={urlPublica(f.path)} alt={f.titulo ?? `Foto ${k + 1}`} sx={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', display: 'block' }} />
+              <Box component="img" src={urlPublica(f.path)} alt={f.titulo ?? `Foto ${k + 1}`} sx={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'contain', display: 'block', bgcolor: 'grey.900' }} />
               <CardContent>
                 <TextField label="Texto sobre la foto (opcional)" size="small" fullWidth defaultValue={f.titulo ?? ''} inputProps={{ maxLength: 120 }}
                   onBlur={async (e) => {

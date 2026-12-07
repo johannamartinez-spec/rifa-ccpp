@@ -47,9 +47,12 @@ export default function Carrusel() {
       sx={{ position: 'relative', borderRadius: 3, overflow: 'hidden', mb: 3, bgcolor: 'grey.200', aspectRatio: { xs: '4 / 3', sm: '16 / 7' } }}
     >
       {fotos.map((f, k) => (
-        <Box key={f.id} component="img" src={urlPublica(f.path)} alt={f.titulo ?? 'Foto del Centro de Padres'}
-          loading={k === 0 ? 'eager' : 'lazy'} aria-hidden={k !== i}
-          sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: k === i ? 1 : 0, transition: 'opacity .6s' }} />
+        <Box key={f.id} aria-hidden={k !== i} sx={{ position: 'absolute', inset: 0, opacity: k === i ? 1 : 0, transition: 'opacity .6s', overflow: 'hidden' }}>
+          {/* fondo: la misma foto ampliada y difuminada, para rellenar los costados sin recortar la foto */}
+          <Box aria-hidden sx={{ position: 'absolute', inset: '-10%', backgroundImage: `url(${urlPublica(f.path)})`, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'blur(24px) brightness(.85)' }} />
+          <Box component="img" src={urlPublica(f.path)} alt={f.titulo ?? 'Foto del Centro de Padres'} loading={k === 0 ? 'eager' : 'lazy'}
+            sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }} />
+        </Box>
       ))}
       {actual.titulo && (
         <Box sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, p: 2, pb: n > 1 ? 4 : 2, background: 'linear-gradient(transparent, rgba(0,0,0,.65))' }}>
