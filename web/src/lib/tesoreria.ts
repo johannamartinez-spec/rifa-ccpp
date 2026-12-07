@@ -1,6 +1,7 @@
 /** Tipos y utilidades del módulo de Tesorería (socios, cuotas, libro de caja). */
 import { clp, fecha, formatoTelefono } from './formato';
 import { supabase } from './supabase';
+import { urlBase } from './urlPublica';
 
 export type Medio = 'efectivo' | 'transferencia' | 'tarjeta' | 'otro' | 'sin_informacion';
 export const MEDIOS: Record<Medio, string> = {
@@ -105,6 +106,7 @@ export function mensajeReciboWhatsApp(socio: EstadoCuenta['socio'], p: PagoCuota
     `• Recibo N° ${p.folio_recibo ?? '—'} del ${fecha(p.fecha)}`,
     `• ${detalleImputacion(p)}: ${clp(p.monto)} (${MEDIOS[p.medio]})`,
     deuda > 0 ? `Saldo pendiente: ${clp(deuda)}.` : '¡Su cuota está al día! Gracias por apoyar al Centro de Padres.',
+    `Puede ver y descargar su recibo en el portal del socio (con su RUT y clave): ${urlBase()}/socios`,
   ].join('\n');
 }
 
@@ -142,7 +144,7 @@ export async function reciboPdf(socio: EstadoCuenta['socio'], p: PagoCuota, cent
   }
   doc.setDrawColor(120).setLineWidth(0.3).line(130, 118, 190, 118);
   doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(80).text('Tesorería', 160, 123, { align: 'center' });
-  if (socio.numero) doc.text(`Teléfono socio: ${formatoTelefono(socio.telefono) || '—'}`, x, 123);
+  if (socio.numero && socio.telefono) doc.text(`Teléfono socio: ${formatoTelefono(socio.telefono)}`, x, 123);
   return doc.output('blob');
 }
 

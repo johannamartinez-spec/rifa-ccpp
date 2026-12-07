@@ -84,7 +84,7 @@ test('registrar un pago de cuota con recibo y aviso por WhatsApp', async ({ page
   await page.getByRole('button', { name: 'Efectivo' }).click();
   await page.getByRole('button', { name: 'Registrar', exact: true }).click();
   await expect(page.getByText('Pago registrado ✓')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Enviar por WhatsApp' })).toHaveAttribute('href', /wa\.me\/56911112222\?text=.*Recibo%20N%C2%B0%2082/);
+  await expect(page.getByRole('link', { name: 'Enviar por WhatsApp' })).toHaveAttribute('href', /wa\.me\/56911112222\?text=.*Recibo%20N%C2%B0%2082.*portal%20del%20socio.*%2Fsocios/);
   const descarga = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Recibo PDF' }).click();
   expect((await descarga).suggestedFilename()).toBe('RECIBO_82.pdf');
