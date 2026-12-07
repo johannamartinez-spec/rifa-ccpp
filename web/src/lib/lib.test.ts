@@ -79,3 +79,11 @@ describe('reportes', () => {
     expect(aHojas('recaudacion', { por_rifa: [], por_metodo: [], total_confirmado: 1, total_revertido: 0 })).toHaveLength(3);
   });
 });
+
+describe('fecha sin hora', () => {
+  it('no se corre al día anterior en Chile', async () => {
+    const { fecha } = await import('./formato');
+    expect(fecha('2026-12-05')).toBe('05-12-26');
+    expect(fecha(null)).toBe('—');
+  });
+});

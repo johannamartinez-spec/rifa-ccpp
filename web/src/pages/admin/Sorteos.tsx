@@ -29,6 +29,7 @@ export default function Sorteos() {
   const [s, setS] = useState<SorteoPublico | null>(null);
   const [estadoRifa, setEstadoRifa] = useState('');
   const [pendientes, setPendientes] = useState(0);
+  const [sinRendir, setSinRendir] = useState(0);
   const [ganadores, setGanadores] = useState<GanadorAdmin[]>([]);
   const [cantidad, setCantidad] = useState(1);
   const [repetidos, setRepetidos] = useState(false);
@@ -50,6 +51,8 @@ export default function Sorteos() {
         supabase.from('ganadores').select('id, posicion, numero, premio:premios(nombre), comprador:compradores(nombre, curso, telefono), entrega:entrega_premios(recibido_por, entregado_at), sorteos!inner(rifa_id)').eq('sorteos.rifa_id', rifaId).order('posicion'),
       ]);
       setS(d); setEstadoRifa(r.data?.estado ?? ''); setPendientes(p.count ?? 0);
+      const { count: asignados } = await supabase.from('numeros').select('id', { count: 'exact', head: true }).eq('rifa_id', rifaId).eq('estado', 'asignado');
+      setSinRendir(asignados ?? 0);
       setGanadores((g.data ?? []).map(normalizar));
       if (d?.premios?.length) setCantidad((c) => (c === 1 ? d.premios.length : c));
     } catch (e) { setError(mensajeError(e)); }
@@ -106,6 +109,7 @@ export default function Sorteos() {
             <Card><CardContent>
               <Typography variant="h3" gutterBottom>Generar el padrón oficial</Typography>
               <Typography gutterBottom>Sólo participan números vendidos, pagados y confirmados. Al congelar, el listado queda fijo y se publica su huella SHA-256 y el compromiso de la semilla.</Typography>
+              {sinRendir > 0 && <Alert severity="warning" sx={{ my: 1 }}>Hay {sinRendir} números en listas de vendedores que aún no se han rendido. Si congela ahora, esos números no participarán. Registre las rendiciones en "Listas por vendedor" antes de continuar.</Alert>}
               {pendientes > 0 && <Alert severity="warning" sx={{ my: 1 }}>Hay {pendientes} reservas sin resolver (pagos por revisar o reservas vigentes). Resuélvalas en "Pagos" antes de congelar, o marque "forzar" para excluirlas (quedará en el acta).</Alert>}
               <Stack direction={{ xs: 'column', md: 'row' }} gap={2} sx={{ mt: 1 }} alignItems={{ md: 'center' }}>
                 <TextField type="number" size="small" label="Cantidad de ganadores" value={cantidad} onChange={(e) => setCantidad(Math.max(1, Number(e.target.value)))} sx={{ maxWidth: 200 }} helperText={`${s.premios.length} premios configurados`} />

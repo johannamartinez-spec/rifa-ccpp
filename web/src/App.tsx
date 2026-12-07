@@ -11,6 +11,8 @@ import PaginaReserva from './pages/publico/Reserva';
 const SorteoVivo = lazy(() => import('./pages/publico/SorteoVivo'));
 const VerificarSorteo = lazy(() => import('./pages/publico/VerificarSorteo'));
 const Privacidad = lazy(() => import('./pages/publico/Privacidad'));
+const FolioCompra = lazy(() => import('./pages/publico/FolioCompra'));
+const FolioFamilia = lazy(() => import('./pages/publico/FolioFamilia'));
 const Ingresar = lazy(() => import('./pages/admin/Ingresar'));
 const Mfa = lazy(() => import('./pages/admin/Mfa'));
 const Activar = lazy(() => import('./pages/admin/Activar'));
@@ -21,6 +23,13 @@ const RifaEditor = lazy(() => import('./pages/admin/RifaEditor'));
 const Pagos = lazy(() => import('./pages/admin/Pagos'));
 const Compradores = lazy(() => import('./pages/admin/Compradores'));
 const Sorteos = lazy(() => import('./pages/admin/Sorteos'));
+const Talonarios = lazy(() => import('./pages/admin/Talonarios'));
+const Caja = lazy(() => import('./pages/admin/tesoreria/Caja'));
+const Socios = lazy(() => import('./pages/admin/tesoreria/Socios'));
+const FichaSocio = lazy(() => import('./pages/admin/tesoreria/FichaSocio'));
+const ResumenTesoreria = lazy(() => import('./pages/admin/tesoreria/ResumenTesoreria'));
+const ImportarTesoreria = lazy(() => import('./pages/admin/tesoreria/ImportarTesoreria'));
+const ConfigTesoreria = lazy(() => import('./pages/admin/tesoreria/ConfigTesoreria'));
 const Reportes = lazy(() => import('./pages/admin/Reportes'));
 const Usuarios = lazy(() => import('./pages/admin/Usuarios'));
 const Drive = lazy(() => import('./pages/admin/Drive'));
@@ -47,6 +56,8 @@ export default function App() {
           <Route path="reserva" element={<PaginaReserva />} />
           <Route path="sorteo/:id/verificar" element={<VerificarSorteo />} />
           <Route path="privacidad" element={<Privacidad />} />
+          <Route path="f/:token" element={<FolioCompra />} />
+          <Route path="familia/:token" element={<FolioFamilia />} />
         </Route>
         <Route path="sorteo/:id" element={<SorteoVivo />} />
         <Route path="admin/ingresar" element={<Ingresar />} />
@@ -59,6 +70,13 @@ export default function App() {
           <Route path="rifas/:id" element={<Permiso p="rifas.ver"><RifaEditor /></Permiso>} />
           <Route path="pagos" element={<Permiso p="pagos.ver"><Pagos /></Permiso>} />
           <Route path="compradores" element={<Permiso p="compradores.ver"><Compradores /></Permiso>} />
+          <Route path="caja" element={<Permiso p="tesoreria.ver"><Caja /></Permiso>} />
+          <Route path="socios" element={<Permiso p="tesoreria.ver"><Socios /></Permiso>} />
+          <Route path="socios/:id" element={<Permiso p="tesoreria.ver"><FichaSocio /></Permiso>} />
+          <Route path="tesoreria" element={<Permiso p="tesoreria.ver"><ResumenTesoreria /></Permiso>} />
+          <Route path="tesoreria/importar" element={<Permiso p="tesoreria.gestionar"><ImportarTesoreria /></Permiso>} />
+          <Route path="tesoreria/configuracion" element={<Permiso p="tesoreria.ver"><ConfigTesoreria /></Permiso>} />
+          <Route path="talonarios" element={<Permiso p={['rifas.gestionar', 'pagos.validar', 'reportes.ver']}><Talonarios /></Permiso>} />
           <Route path="sorteos" element={<Permiso p={['sorteos.ejecutar', 'premios.entregar', 'reportes.ver']}><Sorteos /></Permiso>} />
           <Route path="reportes" element={<Permiso p="reportes.ver"><Reportes /></Permiso>} />
           <Route path="usuarios" element={<Permiso p="usuarios.gestionar"><Usuarios /></Permiso>} />

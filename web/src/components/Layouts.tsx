@@ -6,6 +6,12 @@ import ConfirmationNumberIcon from '@mui/icons-material/ConfirmationNumber';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import GroupIcon from '@mui/icons-material/Group';
 import HistoryIcon from '@mui/icons-material/History';
+import ListAltIcon from '@mui/icons-material/ListAlt';
+import MenuBookIcon from '@mui/icons-material/MenuBook';
+import Diversity3Icon from '@mui/icons-material/Diversity3';
+import InsightsIcon from '@mui/icons-material/Insights';
+import UploadFileIcon from '@mui/icons-material/UploadFile';
+import TuneIcon from '@mui/icons-material/Tune';
 import LogoutIcon from '@mui/icons-material/Logout';
 import MenuIcon from '@mui/icons-material/Menu';
 import NotificationsIcon from '@mui/icons-material/Notifications';
@@ -59,9 +65,15 @@ export function LayoutPublico() {
 
 const MENU: { a: string; t: string; i: ReactNode; p: string | string[] }[] = [
   { a: '/admin', t: 'Resumen', i: <DashboardIcon />, p: 'reportes.ver' },
+  { a: '/admin/caja', t: 'Libro de caja', i: <MenuBookIcon />, p: 'tesoreria.ver' },
+  { a: '/admin/socios', t: 'Socios y cuotas', i: <Diversity3Icon />, p: 'tesoreria.ver' },
+  { a: '/admin/tesoreria', t: 'Resumen tesorería', i: <InsightsIcon />, p: 'tesoreria.ver' },
+  { a: '/admin/tesoreria/importar', t: 'Importar planillas', i: <UploadFileIcon />, p: 'tesoreria.gestionar' },
+  { a: '/admin/tesoreria/configuracion', t: 'Cuotas y actividades', i: <TuneIcon />, p: 'tesoreria.ver' },
   { a: '/admin/rifas', t: 'Rifas', i: <ConfirmationNumberIcon />, p: 'rifas.ver' },
   { a: '/admin/pagos', t: 'Pagos y comprobantes', i: <AccountBalanceIcon />, p: 'pagos.ver' },
   { a: '/admin/compradores', t: 'Compradores', i: <PeopleIcon />, p: 'compradores.ver' },
+  { a: '/admin/talonarios', t: 'Listas por vendedor', i: <ListAltIcon />, p: ['rifas.gestionar', 'pagos.validar', 'reportes.ver'] },
   { a: '/admin/sorteos', t: 'Sorteos y premios', i: <CasinoIcon />, p: ['sorteos.ejecutar', 'premios.entregar', 'reportes.ver'] },
   { a: '/admin/reportes', t: 'Reportes', i: <AssessmentIcon />, p: 'reportes.ver' },
   { a: '/admin/drive', t: 'Respaldo Drive', i: <CloudSyncIcon />, p: 'drive.gestionar' },
@@ -99,7 +111,7 @@ function LayoutAdmin() {
       <Divider />
       <List>
         {items.map((m) => (
-          <ListItemButton key={m.a} component={RLink} to={m.a} selected={m.a === '/admin' ? loc.pathname === '/admin' : loc.pathname.startsWith(m.a)} onClick={() => setAbierto(false)}>
+          <ListItemButton key={m.a} component={RLink} to={m.a} selected={m.a === items.map((x) => x.a).filter((a) => (a === '/admin' ? loc.pathname === '/admin' : loc.pathname === a || loc.pathname.startsWith(`${a}/`))).sort((a, b) => b.length - a.length)[0]} onClick={() => setAbierto(false)}>
             <ListItemIcon>{m.i}</ListItemIcon>
             <ListItemText primary={m.t} />
           </ListItemButton>

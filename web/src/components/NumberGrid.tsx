@@ -44,10 +44,10 @@ const Celda = memo(function Celda({ n, estado, onClick, deshabilitado }: { n: nu
   );
 });
 
-export function Leyenda() {
+export function Leyenda({ conTalonarios = false }: { conTalonarios?: boolean }) {
   return (
     <Stack direction="row" flexWrap="wrap" gap={1} sx={{ my: 1 }} aria-label="Leyenda de colores">
-      {(Object.keys(ESTILO_NUMERO) as EstadoVisual[]).map((k) => (
+      {(Object.keys(ESTILO_NUMERO) as EstadoVisual[]).filter((k) => conTalonarios || k !== 'asignado').map((k) => (
         <Chip
           key={k}
           size="small"

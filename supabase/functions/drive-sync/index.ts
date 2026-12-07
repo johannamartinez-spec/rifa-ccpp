@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
             nombre: t.nombre_archivo,
             mime: blob.type || 'application/octet-stream',
             bytes: new Uint8Array(await blob.arrayBuffer()),
-            descripcion: [`Rifa: ${t.carpeta_drive.split('/')[3] ?? ''}`, `Tipo: ${t.tipo_evidencia}`,
+            descripcion: [t.tipo_evidencia === 'TESORERIA' ? `Tesorería: ${t.carpeta_drive.split('/').slice(2).join('/')}` : `Rifa: ${t.carpeta_drive.split('/')[3] ?? ''}`, `Tipo: ${t.tipo_evidencia}`,
               t.codigo_reserva ? `Reserva: ${t.codigo_reserva}` : '', `Documento: ${t.entidad_id}`,
               `Fecha: ${t.created_at}`, t.sha256 ? `SHA-256: ${t.sha256}` : ''].filter(Boolean).join('\n'),
             propiedades: {

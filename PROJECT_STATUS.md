@@ -52,3 +52,31 @@
 
 ## Próximos pasos
 1. Seguir `docs/MANUAL_INSTALACION.md`. 2. Prueba de humo con la directiva (checklist). 3. Primera rifa real.
+
+## Rifa anual: listas por vendedor (diciembre 2026)
+
+- Modalidad `talonarios` en `rifas` (en pantalla: "Listas por vendedor"); `numeros_por_talonario` (10 por defecto).
+- Migraciones 0011 (estado `asignado`) y 0012 (vendedores, talonarios, rendiciones, funciones y RLS). Pruebas DB: 53/53.
+- Panel → "Listas por vendedor": pestañas Por curso (nómina con folio y números, pegar nombres, rendir), Resumen por curso (Excel/PDF), Listas y rendición, Vendedores (importar Excel/CSV).
+- Impresión: hoja con lista de 10 números por persona (2 por hoja carta) o boletos recortables.
+- Sólo los números rendidos como vendidos participan en el sorteo; Sorteos avisa si quedan números sin rendir.
+- Probado: pruebas unitarias y de base de datos, compilación y PDF de muestra. No probado aún en producción.
+
+### Folios con QR y enlace de la familia (migración 0013)
+- Cada folio tiene dos enlaces secretos: `/f/<token>` (QR impreso en la lista: el comprador elige un número del folio y paga por transferencia con el flujo de comprobante de siempre) y `/familia/<token>` (la familia anota las ventas en efectivo; Tesorería sólo confirma el dinero).
+- Las reservas desde un folio que vencen o se rechazan vuelven al folio. Las ventas pagadas por QR se suman al vendedor y a su curso.
+- Panel: botón WhatsApp/copiar por estudiante, Excel de enlaces por curso, rendición prellenada con lo anotado ("Confirmar dinero recibido"), "Cambiar enlaces" si uno se filtra.
+- El comprador sólo ve nombre de pila + inicial del vendedor (puede ser menor de edad).
+- Pruebas: DB 59/59, unitarias 26/26, E2E en Chrome Android 9/9 (3 nuevas del flujo de folios), QR del PDF decodificado y verificado.
+- Pendiente de probar en producción. El formato "boletos recortables" no lleva QR (sí la hoja de lista).
+
+## Tesorería: socios, cuotas, libro de caja y aportes (migración 0014, diciembre 2026)
+- Socios (familias): N°, nombre, RUT, celular, correo, cursos, fecha de ingreso, estado activo/retirado.
+- Cuotas: sistema antiguo hasta 2024 (historial tal cual + cuota de regularización única, monto configurable, "por definir" mientras tanto); desde 2025 cuota anual por familia ($10.000 en 2025 y 2026; vence el 30/06, configurable). Se cobra desde el año de ingreso; retirados no pagan desde su retiro. Condonación con motivo y quién autorizó.
+- Pagos de cuota: se aplican al año más antiguo pendiente (o al indicado), pueden adelantar el próximo año, folio de recibo correlativo, recibo PDF, botón WhatsApp (gratis), comprobante a Drive en TESORERIA/SOCIOS/NNN - Nombre. Anular (no se borra).
+- Libro de caja desde el celular: ingreso/egreso/aporte, actividad (se crean al escribirlas), foto de boleta comprimida (máx. 1600 px) a Drive en TESORERIA/CAJA/año/mes. Cuotas y aportes generan su ingreso solos.
+- Resumen: filtro por fechas (ej. desde abril 2023), ingresos/egresos/saldo, por actividad, por mes, cuotas por año, socios al día/con deuda, Excel.
+- Importación en el navegador del Excel de socios (hojas por año + Datos socios + RESUMEN; "NO SOCIO" → aportes) y de movimientos (Fecha, Tipo, Monto, Actividad, Descripción, Medio, Persona). Repetible sin duplicar; filas idénticas dentro del mismo archivo se respetan.
+- Permisos: tesoreria.ver (tesorera, presidenta, auditor) y tesoreria.gestionar (tesorera). Preparado para el portal del socio (cada socio sólo ve su ficha; retirado pierde acceso).
+- Pruebas: DB 76/76, unitarias 33/33, E2E Chrome Android 13/13. Importación de las planillas reales verificada en base local (sin errores) y borrada después.
+- Pendiente: portal del socio (RUT + clave, formulario "actualiza tus datos"), tienda de poleras.

@@ -1,6 +1,6 @@
 /** Estados, etiquetas y colores (contraste AA sobre su fondo). */
 
-export type EstadoNumero = 'disponible' | 'reservado' | 'pendiente_pago' | 'vendido' | 'bloqueado';
+export type EstadoNumero = 'disponible' | 'reservado' | 'pendiente_pago' | 'vendido' | 'bloqueado' | 'asignado';
 export type EstadoVisual = EstadoNumero | 'seleccionado';
 
 export const ESTILO_NUMERO: Record<EstadoVisual, { etiqueta: string; fondo: string; texto: string; borde: string }> = {
@@ -10,6 +10,14 @@ export const ESTILO_NUMERO: Record<EstadoVisual, { etiqueta: string; fondo: stri
   pendiente_pago: { etiqueta: 'Pago en revisión', fondo: '#dbe8fb', texto: '#123f7a', borde: '#7ea6dd' },
   vendido: { etiqueta: 'Vendido', fondo: '#1b5e3b', texto: '#ffffff', borde: '#1b5e3b' },
   bloqueado: { etiqueta: 'No disponible', fondo: '#e4e4e4', texto: '#555555', borde: '#bdbdbd' },
+  asignado: { etiqueta: 'Asignado a vendedor', fondo: '#ece6f5', texto: '#4a2f7a', borde: '#b9a6d9' },
+};
+
+export const ESTADO_TALONARIO: Record<string, { etiqueta: string; color: 'default' | 'info' | 'success' | 'warning' }> = {
+  entregado: { etiqueta: 'Entregado', color: 'info' },
+  rendido_parcial: { etiqueta: 'Rendido parcial', color: 'warning' },
+  rendido: { etiqueta: 'Rendido', color: 'success' },
+  devuelto: { etiqueta: 'Devuelto', color: 'default' },
 };
 
 export type EstadoReserva =

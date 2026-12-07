@@ -49,7 +49,7 @@ async function proxy(req, res, destino, cuerpo) {
   if (!cab.authorization && cab.apikey) cab.authorization = `Bearer ${cab.apikey}`;
   const r = await fetch(destino, { method: req.method, headers: cab, body: ['GET', 'HEAD'].includes(req.method) ? undefined : cuerpo, redirect: 'manual' });
   const salida = { ...cors };
-  r.headers.forEach((v, k) => { if (!['content-encoding', 'transfer-encoding', 'connection', 'access-control-allow-origin'].includes(k)) salida[k] = v; });
+  r.headers.forEach((v, k) => { if (!['content-encoding', 'content-length', 'transfer-encoding', 'connection', 'access-control-allow-origin'].includes(k)) salida[k] = v; });
   res.writeHead(r.status, salida);
   res.end(Buffer.from(await r.arrayBuffer()));
 }
@@ -101,6 +101,19 @@ http.createServer(async (req, res) => {
           const archivo = [...f.values()].find((v) => typeof v !== 'string');
           datos = Buffer.from(await archivo.arrayBuffer()); tipo = archivo.type || tipo;
         }
+        // Como en Supabase: el archivo se registra en storage.objects aplicando RLS con el rol de quien sube
+        const claims = leerJwt((req.headers.authorization ?? '').replace('Bearer ', ''));
+        const cli = await db.connect();
+        try {
+          await cli.query('begin');
+          await cli.query(`set local role ${claims?.role === 'service_role' ? 'service_role' : claims?.role === 'authenticated' ? 'authenticated' : 'anon'}`);
+          await cli.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify(claims ?? { role: 'anon' })]);
+          await cli.query('insert into storage.objects (bucket_id, name, owner) values ($1, $2, $3)', [bucket, decodeURIComponent(ruta), claims?.sub ?? null]);
+          await cli.query('commit');
+        } catch (e) {
+          await cli.query('rollback').catch(() => {});
+          return json(res, 403, { statusCode: '403', error: 'Unauthorized', message: `new row violates row-level security policy (${e.message})` });
+        } finally { cli.release(); }
         almacen.set(clave, { tipo, datos });
         return json(res, 200, { Key: clave, Id: randomUUID() });
       }

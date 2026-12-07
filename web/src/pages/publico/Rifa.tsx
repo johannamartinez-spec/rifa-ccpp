@@ -161,7 +161,7 @@ export default function PaginaRifa() {
         <Chip size="small" icon={<SyncIcon />} label={enVivo ? 'En vivo' : 'Actualizando'} color={enVivo ? 'success' : 'default'} variant="outlined" />
       </Stack>
       {!ventaAbierta && <Alert severity="info" sx={{ my: 1 }}>La venta no está abierta. Puede ver el estado de los números.</Alert>}
-      <Leyenda />
+      <Leyenda conTalonarios={rifa.modalidad === 'talonarios'} />
       {errorEnvio && !formAbierto && <Alert severity="warning" sx={{ my: 1 }}>{errorEnvio}</Alert>}
       {cargando ? <Cargando texto="Cargando números…" /> : (
         <NumberGrid

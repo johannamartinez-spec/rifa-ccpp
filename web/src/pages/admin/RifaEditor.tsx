@@ -1,7 +1,7 @@
 import DeleteIcon from '@mui/icons-material/Delete';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import {
-  Alert, Box, Button, Card, CardContent, Checkbox, Chip, FormControlLabel, Grid, IconButton, Stack, TextField, Typography,
+  Alert, Box, Button, Card, CardContent, Checkbox, Chip, FormControlLabel, Grid, IconButton, MenuItem, Stack, TextField, Typography,
 } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -18,7 +18,7 @@ import type { Premio, Rifa } from '../../lib/tipos';
 const BASE: Partial<Rifa> = {
   nombre: '', colegio: '', centro_padres: '', descripcion: '', objetivo: '', precio_numero: 1000, numero_inicial: 1, numero_final: 300,
   fecha_sorteo: null, cierre_ventas_at: null, bases: '', info_pago: '', contacto: '', minutos_reserva: 30, max_numeros_reserva: 20,
-  max_reservas_activas_telefono: 3, pedir_rut: false,
+  max_reservas_activas_telefono: 3, pedir_rut: false, modalidad: 'online', numeros_por_talonario: 10,
 };
 const CAMPOS_EDITABLES = Object.keys(BASE) as (keyof Rifa)[];
 
@@ -134,6 +134,19 @@ export default function RifaEditor() {
 
       <Card><CardContent>
         <Grid container spacing={2}>
+          <Grid item xs={12} md={6}>
+            <TextField select label="Modalidad de venta" value={r.modalidad ?? 'online'} onChange={(e) => setR((v) => ({ ...v, modalidad: e.target.value as Rifa['modalidad'] }))}
+              disabled={!puede || bloqueadoPorVenta} helperText={r.modalidad === 'talonarios' ? 'Cada vendedor recibe una lista de números; Tesorería registra lo rendido en "Listas por vendedor".' : 'Los apoderados eligen números y pagan desde la página web.'}>
+              <MenuItem value="online">Venta online (cada comprador elige y paga en la web)</MenuItem>
+              <MenuItem value="talonarios">Listas por vendedor (estudiantes, profesores, funcionarios)</MenuItem>
+            </TextField>
+          </Grid>
+          {r.modalidad === 'talonarios' && (
+            <Grid item xs={12} md={3}><TextField label="Números por vendedor" type="number" value={r.numeros_por_talonario} onChange={set('numeros_por_talonario', true)} disabled={!puede || sorteada} inputProps={{ min: 1, max: 100 }} /></Grid>
+          )}
+          {r.modalidad === 'talonarios' && !nueva && (
+            <Grid item xs={12} md={3} sx={{ display: 'flex', alignItems: 'center' }}><Button component={Link} to="/admin/talonarios" variant="outlined">Ir a listas por vendedor</Button></Grid>
+          )}
           <Grid item xs={12} md={6}><TextField label="Nombre de la rifa" value={r.nombre} onChange={set('nombre')} disabled={!puede || sorteada} required /></Grid>
           <Grid item xs={12} md={3}><TextField label="Colegio" value={r.colegio} onChange={set('colegio')} disabled={!puede || sorteada} /></Grid>
           <Grid item xs={12} md={3}><TextField label="Centro de Padres" value={r.centro_padres} onChange={set('centro_padres')} disabled={!puede || sorteada} /></Grid>
@@ -226,7 +239,7 @@ function NumerosAdmin({ rifaId, puede }: { rifaId: string; puede: boolean }) {
   const avisar = useAviso();
   const [lista, setLista] = useState('');
   const [motivo, setMotivo] = useState('');
-  const conteo = { disponible: 0, reservado: 0, pendiente_pago: 0, vendido: 0, bloqueado: 0 } as Record<string, number>;
+  const conteo = { disponible: 0, reservado: 0, pendiente_pago: 0, vendido: 0, bloqueado: 0, asignado: 0 } as Record<string, number>;
   numeros.forEach((e) => { conteo[e]++; });
   const aplicar = async (bloquear: boolean) => {
     try {

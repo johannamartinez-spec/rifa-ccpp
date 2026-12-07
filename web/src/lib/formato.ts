@@ -15,8 +15,14 @@ export const fechaLarga = (iso: string | null | undefined) =>
     ? new Intl.DateTimeFormat('es-CL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: ZONA }).format(new Date(iso))
     : '—';
 
-export const fecha = (iso: string | null | undefined) =>
-  iso ? new Intl.DateTimeFormat('es-CL', { dateStyle: 'short', timeZone: ZONA }).format(new Date(iso)) : '—';
+/** Fecha corta. Una fecha sin hora ("2026-12-05") se muestra tal cual, sin convertir de zona horaria
+ *  (si no, en Chile aparecería el día anterior). */
+export const fecha = (iso: string | null | undefined) => {
+  if (!iso) return '—';
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return `${m[3]}-${m[2]}-${m[1].slice(2)}`;
+  return new Intl.DateTimeFormat('es-CL', { dateStyle: 'short', timeZone: ZONA }).format(new Date(iso));
+};
 
 /** Normaliza a +569XXXXXXXX o devuelve null (misma regla que la base de datos). */
 export function normalizarTelefono(t: string): string | null {

@@ -21,6 +21,8 @@ export interface Rifa {
   max_numeros_reserva: number;
   max_reservas_activas_telefono: number;
   pedir_rut: boolean;
+  modalidad: 'online' | 'talonarios';
+  numeros_por_talonario: number;
   estado: 'borrador' | 'activa' | 'pausada' | 'cerrada' | 'sorteada';
   venta_iniciada: boolean;
   ventas_cerradas_at: string | null;
@@ -116,4 +118,76 @@ export interface SorteoPublico {
     participantes: number[];
     ganadores: { posicion: number; numero: number; intento: number; premio: string | null }[] | null;
   };
+}
+
+export interface Vendedor {
+  id: string;
+  tipo: 'estudiante' | 'profesor' | 'funcionario';
+  nombre: string;
+  curso: string;
+  activo: boolean;
+}
+
+export interface FilaTalonario {
+  talonario_id: string;
+  vendedor_id: string;
+  correlativo: number;
+  nombre: string;
+  curso: string;
+  tipo: string;
+  desde: number;
+  hasta: number;
+  estado: 'entregado' | 'rendido_parcial' | 'rendido' | 'devuelto';
+  vendidos: number;
+  vendidos_qr?: number;
+  en_proceso?: number;
+  anotados_familia?: number;
+  devueltos: number;
+  pendientes: number;
+  monto_rendido: number;
+  ultima_rendicion: string | null;
+}
+
+export interface FilaCurso {
+  curso: string;
+  tipo: string;
+  talonarios: number;
+  entregados: number;
+  vendidos: number;
+  devueltos: number;
+  pendientes: number;
+  monto_rendido: number;
+  monto_pendiente: number;
+  talonarios_cerrados: number;
+  avance_pct: number | null;
+}
+
+export interface ReporteTalonarios {
+  precio: number;
+  totales: { talonarios: number; entregados: number; vendidos: number; vendidos_qr?: number; en_proceso?: number; anotados_familia?: number; monto_qr?: number; devueltos: number; pendientes: number; monto_rendido: number; monto_pendiente: number; talonarios_cerrados: number };
+  por_curso: FilaCurso[];
+  por_vendedor: FilaTalonario[] | null;
+}
+
+/** Datos públicos del folio (enlace del QR). */
+export interface FolioCompra {
+  rifa_id: string;
+  correlativo: number;
+  vendedor: string;
+  curso: string;
+  numeros: { numero: number; disponible: boolean }[];
+}
+export type EstadoNumeroFolio = 'pendiente' | 'anotado' | 'en_proceso_qr' | 'pagado_qr' | 'rendido' | 'devuelto' | 'otro';
+/** Datos del folio para la familia del vendedor. */
+export interface FolioFamilia {
+  rifa_id: string;
+  rifa: string;
+  precio: number;
+  fecha_sorteo: string | null;
+  rifa_estado: string;
+  correlativo: number;
+  vendedor: string;
+  curso: string;
+  token_compra: string;
+  numeros: { numero: number; estado: EstadoNumeroFolio; comprador: string | null; telefono: string | null }[];
 }
