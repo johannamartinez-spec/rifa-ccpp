@@ -101,6 +101,13 @@ export default function RifaEditor() {
     setAccion(null); avisar('Estado actualizado'); await cargar();
   };
 
+  const cambiarOculta = async (oculta: boolean) => {
+    const { error: e } = await supabase.from('rifas').update({ oculta }).eq('id', id);
+    if (e) { avisar(mensajeError(e), 'error'); return; }
+    avisar(oculta ? 'La rifa ya no aparece en la página de inicio' : 'La rifa vuelve a aparecer en la página de inicio');
+    await cargar();
+  };
+
   const subirAfiche = async (f?: File) => {
     if (!f || nueva) return;
     try {
@@ -117,6 +124,7 @@ export default function RifaEditor() {
         <Box>
           <Typography variant="h1">{nueva ? 'Nueva rifa' : `${r.codigo} — ${r.nombre}`}</Typography>
           {!nueva && <Chip label={ESTADO_RIFA[r.estado!].etiqueta} color={ESTADO_RIFA[r.estado!].color} sx={{ mt: 1 }} />}
+          {!nueva && r.oculta && <Chip label="Oculta en la página pública" variant="outlined" sx={{ mt: 1, ml: 1 }} />}
         </Box>
         {!nueva && (
           <Stack direction="row" gap={1} flexWrap="wrap">
@@ -124,6 +132,7 @@ export default function RifaEditor() {
             {puede && r.estado === 'borrador' && <Button variant="contained" color="secondary" onClick={() => setAccion({ estado: 'activa', titulo: 'Publicar y abrir la venta', msg: 'La rifa será visible para todos y se podrán reservar números. Después de la primera venta no se podrá cambiar el precio ni reducir el rango.' })}>Publicar</Button>}
             {puede && r.estado === 'activa' && <Button variant="outlined" onClick={() => setAccion({ estado: 'pausada', titulo: 'Pausar la venta', msg: 'Nadie podrá reservar mientras esté pausada. Las reservas existentes siguen vigentes.' })}>Pausar</Button>}
             {puede && (r.estado === 'pausada' || r.estado === 'cerrada') && <Button variant="outlined" onClick={() => setAccion({ estado: 'activa', titulo: 'Reanudar la venta', msg: 'Se podrá volver a reservar números.' })}>Reanudar venta</Button>}
+            {puede && r.estado !== 'borrador' && <Button variant="outlined" onClick={() => void cambiarOculta(!r.oculta)}>{r.oculta ? 'Mostrar en la página pública' : 'Ocultar de la página pública'}</Button>}
             {puede && (r.estado === 'activa' || r.estado === 'pausada') && <Button variant="contained" color="error" onClick={() => setAccion({ estado: 'cerrada', titulo: 'Cerrar ventas', msg: 'No se aceptarán nuevas reservas. Luego podrá generar el padrón del sorteo.' })}>Cerrar ventas</Button>}
           </Stack>
         )}

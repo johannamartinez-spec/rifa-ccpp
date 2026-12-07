@@ -409,6 +409,11 @@ describe('Casos 14, 15 y 16 — sorteo auditable', () => {
     await esperaError(sql(`update public.sorteos set entropia_externa = 'x' where id = $1`, [sorteoId]), 'SORTEO_INMUTABLE');
     const [rf] = await sql('select estado from public.rifas where id = $1', [rs.id]);
     expect(rf.estado).toBe('sorteada');
+    // una rifa sorteada se puede ocultar de la portada (y volver a mostrar), pero no cambiar otros datos
+    await como(tesorera, 'update public.rifas set oculta = true where id = $1', [rs.id]);
+    expect((await como(anon, 'select id from public.rifas where id = $1 and not oculta', [rs.id])).length).toBe(0);
+    await como(tesorera, 'update public.rifas set oculta = false where id = $1', [rs.id]);
+    await esperaError(como(tesorera, `update public.rifas set nombre = 'otro' where id = $1`, [rs.id]), 'sorteada');
     const [n] = await sql(`select count(*)::int c from public.notificaciones where tipo = 'resultado_sorteo' and rifa_id = $1`, [rs.id]);
     expect(n.c).toBe(8);
   });

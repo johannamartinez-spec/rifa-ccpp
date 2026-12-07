@@ -18,7 +18,7 @@ export default function Inicio() {
 
   const cargar = async () => {
     setError(null);
-    const { data, error: e } = await supabase.from('rifas').select('*').neq('estado', 'borrador').order('fecha_sorteo', { ascending: false });
+    const { data, error: e } = await supabase.from('rifas').select('*').neq('estado', 'borrador').eq('oculta', false).order('fecha_sorteo', { ascending: false });
     if (e) setError(mensajeError(e));
     else setRifas(data as Rifa[]);
   };

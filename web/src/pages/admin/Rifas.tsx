@@ -35,7 +35,7 @@ export default function Rifas() {
               {rifas.map((r) => (
                 <TableRow key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => nav(`/admin/rifas/${r.id}`)}>
                   <TableCell>{r.codigo}</TableCell><TableCell>{r.nombre}</TableCell>
-                  <TableCell><Chip size="small" label={ESTADO_RIFA[r.estado].etiqueta} color={ESTADO_RIFA[r.estado].color} /></TableCell>
+                  <TableCell><Chip size="small" label={ESTADO_RIFA[r.estado].etiqueta} color={ESTADO_RIFA[r.estado].color} />{r.oculta && <Chip size="small" variant="outlined" label="Oculta" sx={{ ml: 0.5 }} />}</TableCell>
                   <TableCell>{clp(r.precio_numero)}</TableCell>
                   <TableCell>{numeroCL(r.numero_inicial)}–{numeroCL(r.numero_final)}</TableCell>
                   <TableCell>{fecha(r.fecha_sorteo)}</TableCell>

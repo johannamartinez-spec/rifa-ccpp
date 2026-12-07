@@ -112,3 +112,7 @@
 ## URL pública para enlaces y "cuota por socio"
 - Todos los enlaces que se envían (WhatsApp a socios, QR y enlaces de folios, recordatorios de rifa, recuperación de clave) usan Configuración → "URL pública de la aplicación" (lib/urlPublica.ts), no la dirección desde la que se abrió el panel.
 - Textos: "Cuota anual por socio".
+
+## Ocultar rifas de la portada (0019)
+- Columna `rifas.oculta`; botón "Ocultar de la página pública / Mostrar" en la ficha de la rifa (no borra nada; el enlace directo sigue funcionando). Chip "Oculta" en la lista de rifas.
+- Pruebas: DB 105/105 (con caso de rifa sorteada oculta), unitarias 35/35, E2E 21/21.

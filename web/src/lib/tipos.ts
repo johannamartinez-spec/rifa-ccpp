@@ -25,6 +25,7 @@ export interface Rifa {
   numeros_por_talonario: number;
   estado: 'borrador' | 'activa' | 'pausada' | 'cerrada' | 'sorteada';
   venta_iniciada: boolean;
+  oculta?: boolean;
   ventas_cerradas_at: string | null;
   created_at: string;
 }
