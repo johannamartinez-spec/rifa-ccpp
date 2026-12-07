@@ -1,10 +1,10 @@
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import {
-  Alert, Box, Button, Card, CardActionArea, CardContent, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack,
+  Alert, Box, Button, Card, CardActionArea, CardContent, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, Tab, Tabs,
   TextField, ToggleButton, ToggleButtonGroup, Typography, useMediaQuery, useTheme,
 } from '@mui/material';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Cargando, ErrorCaja, useAviso } from '../../../components/comunes';
 import { useAuth } from '../../../lib/auth';
 import { mensajeError } from '../../../lib/errores';
@@ -12,6 +12,7 @@ import { clp, fecha } from '../../../lib/formato';
 import { exportarExcel } from '../../../lib/reportes';
 import { rpc } from '../../../lib/supabase';
 import type { EstadoCuenta, SocioResumen } from '../../../lib/tesoreria';
+import Aportes from './Aportes';
 import PorRevisarSocios from './PorRevisarSocios';
 
 type Filtro = 'activos' | 'morosos' | 'al_dia' | 'regularizar' | 'retirados' | 'todos';
@@ -24,6 +25,8 @@ export default function Socios() {
   const [q, setQ] = useState('');
   const [filtro, setFiltro] = useState<Filtro>('activos');
   const [nuevo, setNuevo] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('ver') === 'aportes' ? 1 : 0;
 
   const cargar = useCallback(async () => {
     setError(null);
@@ -47,9 +50,13 @@ export default function Socios() {
   return (
     <>
       <Stack direction="row" alignItems="center" sx={{ mb: 1 }}>
-        <Typography variant="h1" sx={{ flex: 1 }}>Socios</Typography>
-        {auth.tiene('tesoreria.gestionar') && <Button variant="contained" startIcon={<PersonAddIcon />} onClick={() => setNuevo(true)}>Nuevo</Button>}
+        <Typography variant="h1" sx={{ flex: 1 }}>Socios y aportes</Typography>
+        {tab === 0 && auth.tiene('tesoreria.gestionar') && <Button variant="contained" startIcon={<PersonAddIcon />} onClick={() => setNuevo(true)}>Nuevo socio</Button>}
       </Stack>
+      <Tabs value={tab} onChange={(_, v) => setParams(v ? { ver: 'aportes' } : {}, { replace: true })} sx={{ mb: 2 }}>
+        <Tab label="Socios y cuotas" /><Tab label="Aportes" />
+      </Tabs>
+      {tab === 1 ? <Aportes /> : <>
       {lista && (
         <Typography color="text.secondary" sx={{ mb: 1 }}>
           {cuenta.activos} activos · {cuenta.al_dia} al día · {cuenta.morosos} con deuda ({clp(cuenta.deuda)} en cuotas vencidas)
@@ -102,6 +109,7 @@ export default function Socios() {
           }])}>Descargar Excel</Button>
         </>
       )}
+      </>}
       {nuevo && <FormSocio onCerrar={(id) => { setNuevo(false); if (id) nav(`/admin/socios/${id}`); }} />}
     </>
   );

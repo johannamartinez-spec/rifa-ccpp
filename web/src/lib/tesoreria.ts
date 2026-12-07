@@ -41,6 +41,7 @@ export interface Movimiento {
   id: string; fecha: string; tipo: 'ingreso' | 'egreso'; monto: number; actividad_id: string; descripcion: string;
   medio: Medio; persona: string | null; documento: string | null; comprobante_path: string | null;
   origen: 'manual' | 'aporte' | 'cuota' | 'polera' | 'rifa' | 'importacion'; anulado_at: string | null; motivo_anulacion: string | null;
+  folio_recibo: number | null;
   created_at: string;
 }
 export interface Actividad { id: string; nombre: string; sistema: boolean; activa: boolean }
@@ -95,7 +96,7 @@ export async function verRespaldo(ruta: string) {
 
 export const detalleImputacion = (p: Pick<PagoCuota, 'imputaciones' | 'concepto'>) =>
   p.imputaciones.length === 0 ? (p.concepto === 'regularizacion' ? 'Regularización' : 'Cuota')
-    : p.imputaciones.map((i) => (i.concepto === 'regularizacion' ? 'Regularización 2022–2024' : `Cuota ${i.anio}`)).join(', ');
+    : p.imputaciones.map((i) => (i.concepto === 'regularizacion' ? 'Regularización 2022–2024' : i.concepto === 'cuota' ? `Cuota ${i.anio}` : i.concepto)).join(', ');
 
 /** Mensaje de confirmación de pago para enviar por WhatsApp (gratis: lo envía la tesorera). */
 export function mensajeReciboWhatsApp(socio: EstadoCuenta['socio'], p: PagoCuota, centro: string, deuda: number): string {
@@ -129,7 +130,7 @@ export async function reciboPdf(socio: EstadoCuenta['socio'], p: PagoCuota, cent
     y += 8;
   };
   doc.setFontSize(11).setTextColor(30);
-  fila('Recibimos de:', `${socio.nombre} (socio N° ${socio.numero})`);
+  fila('Recibimos de:', socio.numero ? `${socio.nombre} (socio N° ${socio.numero})` : socio.nombre);
   if (socio.rut) fila('RUT:', socio.rut);
   fila('La suma de:', clp(p.monto));
   fila('Por concepto de:', detalleImputacion(p));
@@ -141,6 +142,17 @@ export async function reciboPdf(socio: EstadoCuenta['socio'], p: PagoCuota, cent
   }
   doc.setDrawColor(120).setLineWidth(0.3).line(130, 118, 190, 118);
   doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(80).text('Tesorería', 160, 123, { align: 'center' });
-  doc.text(`Teléfono socio: ${formatoTelefono(socio.telefono) || '—'}`, x, 123);
+  if (socio.numero) doc.text(`Teléfono socio: ${formatoTelefono(socio.telefono) || '—'}`, x, 123);
   return doc.output('blob');
+}
+
+/** Recibo PDF de un aporte (u otro ingreso con N° de recibo del talonario). */
+export async function reciboAportePdf(m: Movimiento, actividad: string, centro: string, colegio: string): Promise<Blob> {
+  const socio = { id: '', numero: 0, nombre: m.persona || 'Anónimo', rut: null, telefono: null, email: null, estado: 'activo' as const,
+    fecha_ingreso: null, fecha_retiro: null, motivo_retiro: null, cursos: null, observaciones: null };
+  const pago: PagoCuota = { id: m.id, fecha: m.fecha, monto: m.monto, medio: m.medio, folio_recibo: m.folio_recibo, concepto: 'cuota',
+    observacion: m.descripcion || null, estado: m.anulado_at ? 'anulado' : 'aprobado', origen: m.origen, fecha_estimada: false,
+    tiene_comprobante: false, motivo_anulacion: null, imputaciones: [] };
+  const blob = await reciboPdf({ ...socio, numero: 0 }, { ...pago, imputaciones: [{ anio: null, concepto: `Aporte · ${actividad}`, monto: m.monto }] }, centro, colegio);
+  return blob;
 }

@@ -96,3 +96,10 @@
 - La función subir-comprobante acepta tipo=socio y tipo=polera (validación de archivo en el servidor, bucket privado tesoreria/portal y tesoreria/tienda).
 - Panel: "Por revisar" en Socios (pagos informados y solicitudes), aprobación de pedidos web en Poleras, avisos en Inicio. Configuración: datos de transferencia y entrega de la tienda.
 - Pruebas: DB 98/98, unitarias 34/34, E2E 19/19 (Chrome Android).
+
+## Folio de recibo compartido y pestaña Aportes (migración 0017)
+- Cuotas y aportes comparten la numeración del talonario físico: "siguiente folio" mira ambos; un folio no se repite (lo importado del historial se respeta).
+- Ingresos/aportes del libro de caja pueden llevar N° de recibo; recibo PDF para aportes.
+- "Socios, cuotas y aportes": pestaña Aportes (lista por año, buscar por nombre o N°, Excel, recibo). Los aportes siguen sumando en el libro de caja.
+- La importación de la planilla de socios conserva el folio de los aportes ("NO SOCIO").
+- Pruebas: DB 103/103, unitarias 34/34, E2E 20/20.

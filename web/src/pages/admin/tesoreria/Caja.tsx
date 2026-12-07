@@ -105,7 +105,7 @@ export default function Caja() {
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                       <Typography fontWeight={700} noWrap>{m.descripcion || nombreAct.get(m.actividad_id)}</Typography>
                       <Typography variant="body2" color="text.secondary" noWrap>
-                        {fecha(m.fecha)} · {nombreAct.get(m.actividad_id)}{m.persona ? ` · ${m.persona}` : ''}
+                        {fecha(m.fecha)} · {nombreAct.get(m.actividad_id)}{m.persona ? ` · ${m.persona}` : ''}{m.folio_recibo ? ` · Recibo N° ${m.folio_recibo}` : ''}
                       </Typography>
                     </Box>
                     <Stack alignItems="flex-end">
@@ -161,7 +161,7 @@ export function CampoActividad({ actividades, valor, onCambio, recientes }: {
   );
 }
 
-function FormMovimiento({ modo, actividades, inicial, recientes = [], onCerrar }: {
+export function FormMovimiento({ modo, actividades, inicial, recientes = [], onCerrar }: {
   modo: Modo; actividades: Actividad[]; inicial?: Movimiento; recientes?: string[]; onCerrar: (ok: boolean) => void;
 }) {
   const tema = useTheme();
@@ -174,6 +174,10 @@ function FormMovimiento({ modo, actividades, inicial, recientes = [], onCerrar }
   const [fechaMov, setFechaMov] = useState(inicial?.fecha ?? hoyChile());
   const [medio, setMedio] = useState<Medio>(inicial?.medio ?? 'transferencia');
   const [persona, setPersona] = useState(inicial?.persona ?? '');
+  const [folio, setFolio] = useState(inicial?.folio_recibo ? String(inicial.folio_recibo) : '');
+  useEffect(() => {
+    if (!inicial && modo === 'aporte') void rpc<number>('siguiente_folio_recibo').then((n) => setFolio(String(n))).catch(() => {});
+  }, [inicial, modo]);
   const [documento, setDocumento] = useState(inicial?.documento ?? (modo === 'egreso' ? 'boleta' : ''));
   const [archivo, setArchivo] = useState<File | null>(null);
   const [guardando, setGuardando] = useState(false);
@@ -189,7 +193,7 @@ function FormMovimiento({ modo, actividades, inicial, recientes = [], onCerrar }
     try {
       const path = archivo ? await subirRespaldo('caja', archivo) : undefined;
       const existente = actividades.find((a) => sinTildes(a.nombre) === sinTildes(actividad));
-      const datos = { monto: montoNum, actividad: existente?.nombre ?? actividad.trim(), descripcion, fecha: fechaMov, medio, persona, documento: documento || null, comprobante_path: path };
+      const datos = { monto: montoNum, actividad: existente?.nombre ?? actividad.trim(), descripcion, fecha: fechaMov, medio, persona, documento: documento || null, comprobante_path: path, folio_recibo: modo === 'egreso' ? null : folio ? Number(folio) : null };
       if (inicial) await rpc('editar_movimiento', { p_id: inicial.id, p: datos });
       else await rpc('registrar_movimiento', { p: { ...datos, tipo: modo === 'egreso' ? 'egreso' : 'ingreso', origen: modo === 'aporte' ? 'aporte' : 'manual' } });
       avisar(inicial ? 'Movimiento actualizado' : `${modo === 'egreso' ? 'Egreso' : modo === 'aporte' ? 'Aporte' : 'Ingreso'} de ${clp(montoNum)} registrado`);
@@ -207,7 +211,11 @@ function FormMovimiento({ modo, actividades, inicial, recientes = [], onCerrar }
           <CampoActividad actividades={actividades} valor={actividad} onCambio={setActividad} recientes={recientes} />
           <TextField label={modo === 'egreso' ? '¿En qué se gastó?' : 'Descripción'} value={descripcion} onChange={(e) => setDescripcion(e.target.value)} inputProps={{ maxLength: 300 }} />
           {modo !== 'egreso' && (
-            <TextField label={modo === 'aporte' ? 'Nombre de quien aporta (vacío = anónimo)' : 'De quién (opcional)'} value={persona} onChange={(e) => setPersona(e.target.value)} inputProps={{ maxLength: 120 }} />
+            <Stack direction="row" gap={1}>
+              <TextField label={modo === 'aporte' ? 'Nombre de quien aporta (vacío = anónimo)' : 'De quién (opcional)'} value={persona} onChange={(e) => setPersona(e.target.value)} inputProps={{ maxLength: 120 }} sx={{ flex: 1 }} />
+              <TextField label="N° recibo" value={folio} onChange={(e) => setFolio(e.target.value.replace(/\D/g, ''))} inputProps={{ inputMode: 'numeric' }} sx={{ width: 110 }}
+                helperText={modo === 'aporte' ? 'Del talonario' : 'Opcional'} />
+            </Stack>
           )}
           {modo === 'egreso' && <TextField label="Proveedor / a quién se pagó (opcional)" value={persona} onChange={(e) => setPersona(e.target.value)} inputProps={{ maxLength: 120 }} />}
           <ToggleButtonGroup exclusive fullWidth value={medio} onChange={(_, v) => v && setMedio(v)} color="primary">
@@ -238,7 +246,7 @@ function FormMovimiento({ modo, actividades, inicial, recientes = [], onCerrar }
   );
 }
 
-function DetalleMovimiento({ m, actividades, puede, onCerrar }: { m: Movimiento; actividades: Actividad[]; puede: boolean; onCerrar: (ok: boolean) => void }) {
+export function DetalleMovimiento({ m, actividades, puede, onCerrar }: { m: Movimiento; actividades: Actividad[]; puede: boolean; onCerrar: (ok: boolean) => void }) {
   const avisar = useAviso();
   const [editar, setEditar] = useState(false);
   const [anular, setAnular] = useState(false);
@@ -254,7 +262,7 @@ function DetalleMovimiento({ m, actividades, puede, onCerrar }: { m: Movimiento;
           <Typography><b>Actividad:</b> {act}</Typography>
           {m.descripcion && <Typography><b>Descripción:</b> {m.descripcion}</Typography>}
           {m.persona && <Typography><b>{m.tipo === 'ingreso' ? 'De' : 'A'}:</b> {m.persona}</Typography>}
-          <Typography><b>Medio:</b> {MEDIOS[m.medio]}{m.documento ? ` · ${m.documento}` : ''}</Typography>
+          <Typography><b>Medio:</b> {MEDIOS[m.medio]}{m.documento ? ` · ${m.documento}` : ''}{m.folio_recibo ? ` · N° ${m.folio_recibo}` : ''}</Typography>
           {['cuota', 'polera', 'rifa'].includes(m.origen) && <Alert severity="info" sx={{ mt: 1 }}>Ingreso generado automáticamente {m.origen === 'cuota' ? 'por un pago de cuota (se corrige en la ficha del socio)' : m.origen === 'polera' ? 'por una venta de poleras (se corrige en Poleras)' : 'por un pago de rifa (se corrige en Pagos y comprobantes)'}.</Alert>}
           {m.anulado_at && <Alert severity="warning" sx={{ mt: 1 }}>Anulado: {m.motivo_anulacion}</Alert>}
           {m.comprobante_path && <Button sx={{ mt: 1, alignSelf: 'flex-start' }} variant="outlined" onClick={() => verRespaldo(m.comprobante_path!).catch((e) => avisar(mensajeError(e), 'error'))}>Ver foto o PDF</Button>}

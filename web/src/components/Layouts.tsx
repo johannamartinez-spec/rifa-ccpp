@@ -71,7 +71,7 @@ export function LayoutPublico() {
 const MENU: { a: string; t: string; i: ReactNode; p: string | string[]; g: string }[] = [
   { g: '', a: '/admin', t: 'Inicio', i: <HomeIcon />, p: ['tesoreria.ver', 'reportes.ver', 'pagos.ver', 'rifas.ver'] },
   { g: 'Tesorería', a: '/admin/caja', t: 'Libro de caja', i: <MenuBookIcon />, p: 'tesoreria.ver' },
-  { g: 'Tesorería', a: '/admin/socios', t: 'Socios y cuotas', i: <Diversity3Icon />, p: 'tesoreria.ver' },
+  { g: 'Tesorería', a: '/admin/socios', t: 'Socios, cuotas y aportes', i: <Diversity3Icon />, p: 'tesoreria.ver' },
   { g: 'Tesorería', a: '/admin/tesoreria', t: 'Resumen tesorería', i: <InsightsIcon />, p: 'tesoreria.ver' },
   { g: 'Poleras', a: '/admin/poleras', t: 'Ventas y stock', i: <CheckroomIcon />, p: 'tesoreria.ver' },
   { g: 'Rifas', a: '/admin/rifas/resumen', t: 'Resumen rifas', i: <DashboardIcon />, p: 'reportes.ver' },

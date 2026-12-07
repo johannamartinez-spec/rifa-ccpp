@@ -94,6 +94,26 @@ test('registrar un pago de cuota con recibo y aviso por WhatsApp', async ({ page
   expect(m).toEqual({ tipo: 'ingreso', monto: deuda, medio: 'efectivo' });
 });
 
+test('registrar un aporte en Socios y aportes con el folio siguiente del talonario', async ({ page }) => {
+  await ingresar(page);
+  await page.goto('/admin/socios');
+  await page.getByRole('tab', { name: 'Aportes' }).click();
+  await page.getByRole('button', { name: 'Registrar aporte' }).click();
+  const dlg = page.getByRole('dialog');
+  await expect(dlg.getByLabel('N° recibo')).toHaveValue('83'); // la cuota anterior usó el 82: numeración compartida
+  await dlg.getByLabel('Monto').fill('5000');
+  await dlg.getByLabel('Nombre de quien aporta (vacío = anónimo)').fill('Vecina Aportante');
+  await dlg.getByRole('button', { name: 'Efectivo' }).click();
+  await dlg.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText('Aporte de $5.000 registrado')).toBeVisible();
+  await expect(page.getByText('N° 83')).toBeVisible();
+  const descarga = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Recibo PDF' }).first().click();
+  expect((await descarga).suggestedFilename()).toBe('RECIBO_83_APORTE.pdf');
+  // la próxima cuota sigue en el 84
+  expect((await q('select public.siguiente_folio_recibo() as n'))[0].n).toBe(84);
+});
+
 test('registrar un egreso con foto de la boleta', async ({ page }) => {
   await ingresar(page);
   await page.goto('/admin/caja');

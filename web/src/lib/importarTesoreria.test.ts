@@ -51,7 +51,7 @@ describe('leerLibroSocios', () => {
     ]);
   });
   it('los "NO SOCIO" pasan a aportes y se avisan fechas raras y socios sin estatus', () => {
-    expect(r.aportes).toEqual([{ nombre: 'DONANTE EJEMPLO', fecha: '2023-12-31', monto: 5000, medio: 'efectivo', actividad: 'Aportes', observacion: 'Aporte registrado en la planilla de socios 2023 (fecha estimada)' }]);
+    expect(r.aportes).toEqual([{ nombre: 'DONANTE EJEMPLO', fecha: '2023-12-31', monto: 5000, medio: 'efectivo', folio: 40, actividad: 'Aportes', observacion: 'Aporte registrado en la planilla de socios 2023 (fecha estimada)' }]);
     expect(r.avisos.some((a) => a.includes('2027-01-01'))).toBe(true);
     expect(r.avisos.some((a) => a.includes('N° 4') && a.includes('Datos socios'))).toBe(true);
   });

@@ -11,7 +11,7 @@ export type Libro = Record<string, Celda[][]>;
 
 export interface SocioImportado { numero: number; nombre: string; estado: 'activo' | 'retirado'; fecha_ingreso: string | null; fecha_retiro: string | null; cursos: string | null; observaciones: string | null }
 export interface PagoImportado { numero: number; anio: number; monto: number; fecha: string | null; folio: number | null; medio: string; observacion: string | null }
-export interface AporteImportado { nombre: string; fecha: string; monto: number; observacion: string; actividad: string; medio: string }
+export interface AporteImportado { nombre: string; fecha: string; monto: number; observacion: string; actividad: string; medio: string; folio: number | null }
 export interface MovimientoImportado { fecha: string; tipo: 'ingreso' | 'egreso'; monto: number; actividad: string; descripcion: string; medio: string; persona: string }
 
 const txt = (v: Celda) => (v === null || v === undefined ? '' : String(v)).trim();
@@ -135,7 +135,7 @@ export function leerLibroSocios(libro: Libro): ResultadoSocios {
     if (!est && datos) avisos.push(`Socio N° ${n} no está en "Datos socios": se importa como activo.`);
   }
   const aportes: AporteImportado[] = pagos.filter((p) => noSocios.has(p.numero)).map((p) => ({
-    nombre: p.nombre.replace(/\s+/g, ' ').trim(), fecha: p.fecha ?? `${p.anio}-12-31`, monto: p.monto, medio: p.medio,
+    nombre: p.nombre.replace(/\s+/g, ' ').trim(), fecha: p.fecha ?? `${p.anio}-12-31`, monto: p.monto, medio: p.medio, folio: p.folio,
     actividad: 'Aportes', observacion: `Aporte registrado en la planilla de socios ${p.anio}${p.fecha ? '' : ' (fecha estimada)'}`,
   }));
   return {
