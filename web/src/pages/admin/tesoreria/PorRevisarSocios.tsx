@@ -9,6 +9,7 @@ import { mensajeError } from '../../../lib/errores';
 import { clp, fecha, formatoTelefono } from '../../../lib/formato';
 import { rpc, supabase } from '../../../lib/supabase';
 import { enlaceWhatsApp, MEDIOS, type Medio, type SocioResumen, verRespaldo } from '../../../lib/tesoreria';
+import { urlBase } from '../../../lib/urlPublica';
 
 interface PagoInformado { id: string; socio_id: string; numero: number; nombre: string; fecha: string; monto: number; medio: Medio; observacion: string | null; comprobante_path: string | null; created_at: string }
 interface Solicitud { id: string; nombre: string; rut: string; telefono: string; cursos: string | null; mensaje: string | null; created_at: string }
@@ -114,7 +115,7 @@ function DialogoAsociar({ q, socios, onCerrar }: { q: Solicitud; socios: SocioRe
           <Button onClick={() => onCerrar(true)}>Cerrar</Button>
           <Button variant="contained" color="success" startIcon={<WhatsAppIcon />} href={enlaceWhatsApp(res.telefono, [
             `Hola ${q.nombre.split(' ')[0]}, recibimos su solicitud. Ya puede entrar al portal del socio:`,
-            `${window.location.origin}/socios`, `RUT: ${res.rut}`, `Clave temporal: ${res.clave}`, 'Al entrar le pediremos crear su propia clave.',
+            `${urlBase()}/socios`, `RUT: ${res.rut}`, `Clave temporal: ${res.clave}`, 'Al entrar le pediremos crear su propia clave.',
           ].join('\n'))} target="_blank" rel="noopener">Enviar por WhatsApp</Button>
         </DialogActions>
       </Dialog>

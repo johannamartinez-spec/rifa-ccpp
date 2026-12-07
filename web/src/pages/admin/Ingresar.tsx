@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../lib/auth';
 import { supabase } from '../../lib/supabase';
+import { urlBase } from '../../lib/urlPublica';
 
 export default function Ingresar() {
   const auth = useAuth();
@@ -27,7 +28,7 @@ export default function Ingresar() {
         if (er) throw new Error(er.message === 'Invalid login credentials' ? 'Correo o contraseña incorrectos.' : er.message);
         nav('/admin/mfa');
       } else {
-        const { error: er } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/admin/activar` });
+        const { error: er } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${urlBase()}/admin/activar` });
         if (er) throw er;
         setInfo('Si el correo está registrado, recibirá un enlace para crear una nueva contraseña.');
       }

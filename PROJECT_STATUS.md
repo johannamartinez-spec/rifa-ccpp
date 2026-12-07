@@ -108,3 +108,7 @@
 - Pago de cuota → "Editar": fecha, forma de pago, N° de recibo, observación y subir/reemplazar comprobante (a Drive). Monto y años no se editan: se anula y se registra de nuevo. El ingreso en caja se actualiza.
 - Venta de poleras pagada → "Adjuntar/Cambiar comprobante".
 - Pruebas: DB 105/105, E2E 21/21.
+
+## URL pública para enlaces y "cuota por socio"
+- Todos los enlaces que se envían (WhatsApp a socios, QR y enlaces de folios, recordatorios de rifa, recuperación de clave) usan Configuración → "URL pública de la aplicación" (lib/urlPublica.ts), no la dirección desde la que se abrió el panel.
+- Textos: "Cuota anual por socio".

@@ -11,6 +11,7 @@ import { clp, fechaHora, formatoTelefono } from '../../lib/formato';
 import { rpc, supabase } from '../../lib/supabase';
 import type { ReservaAdmin } from '../../lib/tipos';
 import { SelectorRifa } from './Dashboard';
+import { urlBase } from '../../lib/urlPublica';
 
 const PESTANAS: { t: string; estados: EstadoReserva[] }[] = [
   { t: 'Por revisar', estados: ['comprobante_enviado', 'en_revision'] },
@@ -92,8 +93,8 @@ export function enlaceWhatsApp(r: ReservaAdmin, estado: EstadoReserva, motivo?: 
   const textos: Partial<Record<EstadoReserva, string>> = {
     pagado: `Hola ${nombre} 👋 Tesorería del Centro de Padres confirma tu pago de ${clp(r.monto_total)} para la ${r.rifa_nombre}.\n\n✅ Tus números: *${nums}* ya participan en el sorteo.\nCódigo de reserva: ${r.codigo}\n\n¡Muchas gracias por tu aporte! 💚`,
     rechazado: `Hola ${nombre}. Tesorería del Centro de Padres no pudo validar tu pago de la ${r.rifa_nombre} (reserva ${r.codigo}).${motivo ? `\nMotivo: ${motivo}` : ''}\nSi crees que es un error, responde este mensaje.`,
-    pendiente_pago: `Hola ${nombre}. Para tu reserva ${r.codigo} de la ${r.rifa_nombre} (números ${nums}) necesitamos un nuevo comprobante.${motivo ? `\nMotivo: ${motivo}` : ''}\nPuedes subirlo en: ${window.location.origin}/reserva?codigo=${r.codigo}`,
-    reservado: `Hola ${nombre}. Te recordamos que tu reserva ${r.codigo} de la ${r.rifa_nombre} (números ${nums}, total ${clp(r.monto_total)}) está pendiente de pago. Sube tu comprobante en: ${window.location.origin}/reserva?codigo=${r.codigo}`,
+    pendiente_pago: `Hola ${nombre}. Para tu reserva ${r.codigo} de la ${r.rifa_nombre} (números ${nums}) necesitamos un nuevo comprobante.${motivo ? `\nMotivo: ${motivo}` : ''}\nPuedes subirlo en: ${urlBase()}/reserva?codigo=${r.codigo}`,
+    reservado: `Hola ${nombre}. Te recordamos que tu reserva ${r.codigo} de la ${r.rifa_nombre} (números ${nums}, total ${clp(r.monto_total)}) está pendiente de pago. Sube tu comprobante en: ${urlBase()}/reserva?codigo=${r.codigo}`,
     cancelado: `Hola ${nombre}. Tu reserva ${r.codigo} de la ${r.rifa_nombre} fue cancelada.${motivo ? `\nMotivo: ${motivo}` : ''}`,
   };
   const texto = textos[estado];

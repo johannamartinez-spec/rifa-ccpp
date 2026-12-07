@@ -18,6 +18,7 @@ import {
   reciboPdf, subirRespaldo, verRespaldo,
 } from '../../../lib/tesoreria';
 import { FormSocio } from './Socios';
+import { urlBase } from '../../../lib/urlPublica';
 
 const REG: Record<string, { t: string; c: 'default' | 'success' | 'warning' | 'error' }> = {
   no_aplica: { t: 'No aplica', c: 'default' }, pendiente: { t: 'Pendiente', c: 'warning' },
@@ -122,7 +123,7 @@ export default function FichaSocio() {
         </CardContent></Card>
       )}
 
-      <Typography variant="h3" gutterBottom>Cuota anual por familia</Typography>
+      <Typography variant="h3" gutterBottom>Cuota anual por socio</Typography>
       <Card sx={{ mb: 2 }}>
         <Table size="small">
           <TableHead><TableRow><TableCell>Año</TableCell><TableCell align="right" sx={{ display: { xs: 'none', sm: 'table-cell' } }}>Valor</TableCell><TableCell align="right">Pagado</TableCell><TableCell>Estado</TableCell><TableCell /></TableRow></TableHead>
@@ -220,7 +221,7 @@ export default function FichaSocio() {
             <Button variant="contained" color="success" startIcon={<WhatsAppIcon />} href={enlaceWhatsApp(s.telefono, [
               `Hola ${s.nombre.split(' ')[0]}, le escribimos de Tesorería del ${inst.centro}.`,
               'Ya puede revisar sus cuotas, pagos y recibos en el portal del socio:',
-              `${window.location.origin}/socios`,
+              `${urlBase()}/socios`,
               `RUT: ${claveNueva.rut}`, `Clave temporal: ${claveNueva.clave}`,
               'Al entrar le pediremos crear su propia clave. No comparta este mensaje.',
             ].join('\n'))} target="_blank" rel="noopener">Enviar por WhatsApp</Button>

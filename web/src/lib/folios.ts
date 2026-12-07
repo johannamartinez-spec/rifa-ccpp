@@ -1,6 +1,7 @@
 /** Enlaces y mensajes de los folios (QR de compra y enlace de la familia). */
-export const urlCompraFolio = (token: string) => `${window.location.origin}/f/${token}`;
-export const urlFamiliaFolio = (token: string) => `${window.location.origin}/familia/${token}`;
+import { urlBase } from './urlPublica';
+export const urlCompraFolio = (token: string) => `${urlBase()}/f/${token}`;
+export const urlFamiliaFolio = (token: string) => `${urlBase()}/familia/${token}`;
 
 export function mensajeFamilia(p: { vendedor: string; correlativo: number; rifa: string; desde: number; hasta: number; token: string }): string {
   return [

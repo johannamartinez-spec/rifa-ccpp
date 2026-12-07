@@ -6,6 +6,9 @@ import App from './App';
 import { ProveedorAvisos } from './components/comunes';
 import { ProveedorAuth } from './lib/auth';
 import { tema } from './theme';
+import { cargarUrlBase } from './lib/urlPublica';
+
+void cargarUrlBase();
 
 // Si se publicó una versión nueva mientras la página estaba abierta, recarga una vez para obtenerla
 window.addEventListener('vite:preloadError', () => {

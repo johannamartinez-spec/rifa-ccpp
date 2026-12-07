@@ -22,3 +22,14 @@ describe('enlaces de folios', () => {
     expect(enlaceWhatsAppTexto('a b\nc')).toBe('https://wa.me/?text=a%20b%0Ac');
   });
 });
+
+describe('URL pública configurada', () => {
+  it('los enlaces usan la URL de Configuración, no la dirección desde donde se abrió el panel', async () => {
+    const { fijarUrlBase } = await import('./urlPublica');
+    fijarUrlBase('https://tesoreria-ccpp.vercel.app/');
+    expect(urlCompraFolio('abc')).toBe('https://tesoreria-ccpp.vercel.app/f/abc');
+    fijarUrlBase('no es una url');
+    expect(urlFamiliaFolio('x')).toBe('https://tesoreria-ccpp.vercel.app/familia/x');
+    fijarUrlBase(window.location.origin);
+  });
+});

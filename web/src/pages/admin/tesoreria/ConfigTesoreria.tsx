@@ -48,7 +48,7 @@ export default function ConfigTesoreria() {
     <>
       <Typography variant="h1" gutterBottom>Cuotas y actividades</Typography>
       <Card sx={{ mb: 2 }}><CardContent>
-        <Typography variant="h3" gutterBottom>Valor de la cuota anual por familia</Typography>
+        <Typography variant="h3" gutterBottom>Valor de la cuota anual por socio</Typography>
         <Typography variant="body2" color="text.secondary" gutterBottom>Desde 2025. Si un año no tiene valor, se usa el del último año definido.</Typography>
         {valores.map((v, i) => (
           <Stack key={i} direction="row" gap={1} sx={{ mb: 1 }} alignItems="center">

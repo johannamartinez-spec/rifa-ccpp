@@ -139,7 +139,7 @@ function MiCuenta({ c, token, onSalir, onCambio }: { c: Cuenta; token: string; o
 
       {informar && <InformarPago token={token} sugerido={c.deuda_total || c.cuota_actual} onCerrar={(ok) => { setInformar(false); if (ok) onCambio(); }} />}
 
-      <Typography variant="h3" gutterBottom>Cuota anual por familia</Typography>
+      <Typography variant="h3" gutterBottom>Cuota anual por socio</Typography>
       <Card sx={{ mb: 2 }}>
         <Table size="small">
           <TableHead><TableRow><TableCell>Año</TableCell><TableCell align="right" sx={{ display: { xs: 'none', sm: 'table-cell' } }}>Valor</TableCell><TableCell align="right">Pagado</TableCell><TableCell>Estado</TableCell></TableRow></TableHead>
