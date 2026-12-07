@@ -8,7 +8,7 @@ const TEXTOS: { clave: string; etiqueta: string; ayuda?: string }[] = [
   { clave: 'institucion.colegio', etiqueta: 'Nombre del colegio' },
   { clave: 'institucion.centro_padres', etiqueta: 'Nombre del Centro de Padres' },
   { clave: 'institucion.contacto', etiqueta: 'Contacto público (correo o teléfono de Tesorería)' },
-  { clave: 'institucion.url_publica', etiqueta: 'URL pública de la aplicación', ayuda: 'Se usa en los enlaces de los correos. Ej: https://rifa-ccpp.vercel.app' },
+  { clave: 'institucion.url_publica', etiqueta: 'URL pública de la aplicación', ayuda: 'Se usa en los enlaces que se envían por WhatsApp, QR y correo. Debe ser: https://tesoreria-ccpp.vercel.app' },
   { clave: 'poleras.info_pago', etiqueta: 'Tienda de poleras: datos para transferir', ayuda: 'Banco, tipo y N° de cuenta, RUT, nombre, correo. Vacío = se usan los de la última rifa' },
   { clave: 'poleras.retiro', etiqueta: 'Tienda de poleras: cómo se entregan', ayuda: 'Ej: Se retiran en secretaría del colegio de lunes a viernes' },
   { clave: 'drive.cuenta_institucional', etiqueta: 'Correo de la cuenta Google institucional de Tesorería', ayuda: 'Sólo esta cuenta podrá conectarse para los respaldos en Drive' },

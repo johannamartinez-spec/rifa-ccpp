@@ -5,13 +5,17 @@
  */
 import { supabase } from './supabase';
 
-let base = typeof window !== 'undefined' ? window.location.origin : '';
+/** Dominios antiguos que ya no deben aparecer en los enlaces enviados. */
+const NUEVA = 'https://tesoreria-ccpp.vercel.app';
+const actualizar = (u: string) => u.replace(/^https?:\/\/rifa-ccpp\.vercel\.app/i, NUEVA);
+
+let base = typeof window !== 'undefined' ? actualizar(window.location.origin) : '';
 let carga: Promise<void> | null = null;
 
 export const urlBase = () => base;
 
 export function fijarUrlBase(u: unknown) {
-  if (typeof u === 'string' && /^https?:\/\/[^\s/]+/.test(u.trim())) base = u.trim().replace(/\/+$/, '');
+  if (typeof u === 'string' && /^https?:\/\/[^\s/]+/.test(u.trim())) base = actualizar(u.trim().replace(/\/+$/, ''));
 }
 
 export function cargarUrlBase(): Promise<void> {
