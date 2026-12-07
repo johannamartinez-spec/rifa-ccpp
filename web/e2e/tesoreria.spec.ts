@@ -94,6 +94,21 @@ test('registrar un pago de cuota con recibo y aviso por WhatsApp', async ({ page
   expect(m).toEqual({ tipo: 'ingreso', monto: deuda, medio: 'efectivo' });
 });
 
+test('subir después el comprobante de un pago ya registrado', async ({ page }) => {
+  await ingresar(page);
+  const [s] = await q(`select id from socios where numero = 2`);
+  await page.goto(`/admin/socios/${s.id}`);
+  await page.getByRole('button', { name: 'Editar / subir comprobante' }).click();
+  const dlg = page.getByRole('dialog');
+  await dlg.locator('input[type=file]').setInputFiles({ name: 'transferencia.png', mimeType: 'image/png', buffer: fotoGrande() });
+  await dlg.getByLabel('Observación').fill('Comprobante llegó después');
+  await dlg.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByRole('button', { name: 'Comprobante', exact: true })).toBeVisible();
+  await expect(page.getByText('Comprobante llegó después')).toBeVisible();
+  const [r] = await q(`select d.carpeta_drive from respaldos_drive d join pagos_cuota p on p.id = d.entidad_id where p.folio_recibo = 82`);
+  expect(r.carpeta_drive).toBe('CENTRO_DE_PADRES/TESORERIA/SOCIOS/002 - FAMILIA PRUEBA DOS');
+});
+
 test('registrar un aporte en Socios y aportes con el folio siguiente del talonario', async ({ page }) => {
   await ingresar(page);
   await page.goto('/admin/socios');

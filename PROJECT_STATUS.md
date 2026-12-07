@@ -103,3 +103,8 @@
 - "Socios, cuotas y aportes": pestaña Aportes (lista por año, buscar por nombre o N°, Excel, recibo). Los aportes siguen sumando en el libro de caja.
 - La importación de la planilla de socios conserva el folio de los aportes ("NO SOCIO").
 - Pruebas: DB 103/103, unitarias 34/34, E2E 20/20.
+
+## Corregir pagos ya registrados (migración 0018)
+- Pago de cuota → "Editar": fecha, forma de pago, N° de recibo, observación y subir/reemplazar comprobante (a Drive). Monto y años no se editan: se anula y se registra de nuevo. El ingreso en caja se actualiza.
+- Venta de poleras pagada → "Adjuntar/Cambiar comprobante".
+- Pruebas: DB 105/105, E2E 21/21.

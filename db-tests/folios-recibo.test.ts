@@ -49,3 +49,32 @@ describe('Folio compartido', () => {
     expect((await sql(`select folio_recibo from public.movimientos where persona = 'Aportante Historial'`))[0].folio_recibo).toBe(61);
   });
 });
+
+describe('Corregir pagos ya registrados', () => {
+  it('a un pago de cuota se le agrega el comprobante después y se corrigen fecha, medio y folio', async () => {
+    const [{ r }] = await como(tesorera, `select public.registrar_pago_cuota($1, 10000, '2026-05-01', 'efectivo', 'cuota', 2026, 1950) as r`, [socio]);
+    const path = `cuotas/2026/${'00000000-0000-0000-0000-0000000019' + '50'}.jpg`;
+    await esperaError(como(tesorera, 'select public.editar_pago_cuota($1, $2)', [r.id, JSON.stringify({ comprobante_path: path })]), 'no se encontró');
+    await sql(`insert into storage.objects (bucket_id, name) values ('tesoreria', $1)`, [path]);
+    await como(tesorera, 'select public.editar_pago_cuota($1, $2)', [r.id, JSON.stringify({ comprobante_path: path, fecha: '2026-05-03', medio: 'transferencia', folio_recibo: 1951, observacion: 'Transferencia BancoEstado' })]);
+    const [p] = await sql('select fecha::text, medio, folio_recibo, observacion, comprobante_path, monto from public.pagos_cuota where id = $1', [r.id]);
+    expect(p).toEqual({ fecha: '2026-05-03', medio: 'transferencia', folio_recibo: 1951, observacion: 'Transferencia BancoEstado', comprobante_path: path, monto: 10000 });
+    const [m] = await sql('select m.fecha::text, m.medio, m.comprobante_path, m.descripcion from public.movimientos m join public.pagos_cuota p on p.movimiento_id = m.id where p.id = $1', [r.id]);
+    expect(m).toEqual({ fecha: '2026-05-03', medio: 'transferencia', comprobante_path: path, descripcion: 'Cuota 2026 · recibo N° 1951' });
+    const [d] = await sql('select carpeta_drive, nombre_archivo from public.respaldos_drive where storage_path = $1', [path]);
+    expect(d).toEqual({ carpeta_drive: 'CENTRO_DE_PADRES/TESORERIA/SOCIOS/8801 - Familia Folio', nombre_archivo: '2026-05-03 - Cuota 2026 - $10000 - Recibo 1951.jpg' });
+    await esperaError(como(tesorera, 'select public.editar_pago_cuota($1, $2)', [r.id, JSON.stringify({ folio_recibo: 1881 })]), 'ya está usado');
+  });
+
+  it('a una venta de poleras pagada se le adjunta el comprobante', async () => {
+    await como(tesorera, `select public.crear_tallas('Polera folio', '[{"talla":"S","precio":5000}]')`);
+    const [{ id: vid }] = await sql(`select v.id from public.variantes v join public.productos p on p.id = v.producto_id where p.nombre = 'Polera folio'`);
+    await como(tesorera, 'select public.registrar_compra_poleras($1)', [JSON.stringify({ items: [{ variante_id: vid, cantidad: 1 }] })]);
+    const [{ r }] = await como(tesorera, 'select public.registrar_venta_polera($1) as r', [JSON.stringify({ comprador: 'Compradora Folio', medio: 'efectivo', items: [{ variante_id: vid, cantidad: 1 }] })]);
+    const path = 'poleras/2026/00000000-0000-0000-0000-000000001960.png';
+    await sql(`insert into storage.objects (bucket_id, name) values ('tesoreria', $1)`, [path]);
+    await como(tesorera, 'select public.editar_venta_polera($1, $2)', [r.id, JSON.stringify({ comprobante_path: path, medio: 'transferencia' })]);
+    const [v] = await sql('select v.medio, v.comprobante_path, m.medio as medio_caja, m.comprobante_path as path_caja from public.ventas_poleras v join public.movimientos m on m.id = v.movimiento_id where v.id = $1', [r.id]);
+    expect(v).toEqual({ medio: 'transferencia', comprobante_path: path, medio_caja: 'transferencia', path_caja: path });
+  });
+});

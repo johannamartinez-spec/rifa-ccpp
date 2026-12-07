@@ -40,6 +40,7 @@ export default function FichaSocio() {
   const [pagar, setPagar] = useState(false);
   const [editar, setEditar] = useState(false);
   const [anular, setAnular] = useState<PagoCuota | null>(null);
+  const [editarPago, setEditarPago] = useState<PagoCuota | null>(null);
   const [condonar, setCondonar] = useState<{ concepto: 'cuota' | 'regularizacion'; anio: number | null } | null>(null);
   const [inst, setInst] = useState({ centro: 'Centro de Padres', colegio: '' });
   const [rutas, setRutas] = useState<Record<string, string>>({});
@@ -187,6 +188,7 @@ export default function FichaSocio() {
                 <Button size="small" color="success" startIcon={<WhatsAppIcon />} href={enlaceWhatsApp(s.telefono, mensajeReciboWhatsApp(s, p, inst.centro, c.deuda_total))} target="_blank" rel="noopener">Enviar</Button>
               )}
               {rutas[p.id] && <Button size="small" onClick={() => verRespaldo(rutas[p.id]).catch((e) => avisar(mensajeError(e), 'error'))}>Comprobante</Button>}
+              {puede && p.estado === 'aprobado' && <Button size="small" onClick={() => setEditarPago(p)}>{rutas[p.id] ? 'Editar' : 'Editar / subir comprobante'}</Button>}
               {puede && p.estado === 'aprobado' && <Button size="small" color="error" onClick={() => setAnular(p)}>Anular</Button>}
             </Stack>
           </CardContent></Card>
@@ -228,6 +230,7 @@ export default function FichaSocio() {
       <Confirmar abierto={quitarAcceso} titulo="Quitar acceso al portal" peligro mensaje="El socio no podrá entrar al portal hasta que le dé acceso de nuevo."
         onCancelar={() => setQuitarAcceso(false)}
         onConfirmar={async () => { await rpc('quitar_acceso_socio', { p_socio_id: s.id }); setQuitarAcceso(false); await cargar(); }} />
+      {editarPago && <DialogoEditarPago p={editarPago} onCerrar={(ok) => { setEditarPago(null); if (ok) void cargar(); }} />}
       {pagar && <DialogoPago c={c} inst={inst} onCerrar={(ok) => { setPagar(false); if (ok) void cargar(); }} />}
       {editar && <FormSocio inicial={s} onCerrar={(r) => { setEditar(false); if (r) void cargar(); }} />}
       <Confirmar abierto={!!anular} titulo="Anular pago" peligro pedirMotivo="Motivo" minMotivo={10}
@@ -362,6 +365,50 @@ function DialogoCondonar({ socioId, concepto, anio, onCerrar }: { socioId: strin
           try { await rpc('condonar', { p_socio_id: socioId, p_concepto: concepto, p_anio: anio, p_motivo: motivo, p_autorizado_por: autorizo }); onCerrar(true); }
           catch (e) { setError(mensajeError(e)); }
         }}>Condonar</Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
+function DialogoEditarPago({ p, onCerrar }: { p: PagoCuota; onCerrar: (ok: boolean) => void }) {
+  const [fechaP, setFechaP] = useState(p.fecha);
+  const [medio, setMedio] = useState<Medio>(p.medio);
+  const [folio, setFolio] = useState(p.folio_recibo ? String(p.folio_recibo) : '');
+  const [obs, setObs] = useState(p.observacion ?? '');
+  const [archivo, setArchivo] = useState<File | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [g, setG] = useState(false);
+  return (
+    <Dialog open onClose={() => !g && onCerrar(false)} fullWidth maxWidth="sm">
+      <DialogTitle>Corregir pago de {clp(p.monto)}</DialogTitle>
+      <DialogContent>
+        <Stack gap={2} sx={{ mt: 1 }}>
+          <Typography variant="body2" color="text.secondary">{detalleImputacion(p)}. Si el monto o el año están mal, anule el pago y regístrelo de nuevo.</Typography>
+          <Button variant="outlined" component="label" startIcon={<CameraAltIcon />} size="large">
+            {archivo ? `📎 ${archivo.name.slice(0, 30)}` : p.tiene_comprobante ? 'Reemplazar comprobante' : 'Subir comprobante'}
+            <input hidden type="file" accept="image/*,application/pdf" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} />
+          </Button>
+          <ToggleButtonGroup exclusive fullWidth value={medio} onChange={(_, v) => v && setMedio(v)} color="primary">
+            <ToggleButton value="efectivo">Efectivo</ToggleButton><ToggleButton value="transferencia">Transferencia</ToggleButton>
+          </ToggleButtonGroup>
+          <Stack direction="row" gap={1}>
+            <TextField type="date" label="Fecha" value={fechaP} onChange={(e) => setFechaP(e.target.value)} InputLabelProps={{ shrink: true }} sx={{ flex: 1 }} />
+            <TextField label="N° recibo" value={folio} onChange={(e) => setFolio(e.target.value.replace(/\D/g, ''))} inputProps={{ inputMode: 'numeric' }} sx={{ width: 120 }} />
+          </Stack>
+          <TextField label="Observación" value={obs} onChange={(e) => setObs(e.target.value)} />
+          {error && <Alert severity="error">{error}</Alert>}
+        </Stack>
+      </DialogContent>
+      <DialogActions sx={{ p: 2 }}>
+        <Button onClick={() => onCerrar(false)} disabled={g}>Cancelar</Button>
+        <Button variant="contained" disabled={g} onClick={async () => {
+          setG(true); setError(null);
+          try {
+            const path = archivo ? await subirRespaldo('cuotas', archivo) : null;
+            await rpc('editar_pago_cuota', { p_pago_id: p.id, p: { fecha: fechaP, medio, folio_recibo: folio, observacion: obs, ...(path ? { comprobante_path: path } : {}) } });
+            onCerrar(true);
+          } catch (e) { setError(mensajeError(e)); } finally { setG(false); }
+        }}>{g ? 'Guardando…' : 'Guardar'}</Button>
       </DialogActions>
     </Dialog>
   );

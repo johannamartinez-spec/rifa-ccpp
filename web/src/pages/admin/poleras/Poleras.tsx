@@ -145,6 +145,19 @@ function ListaVentas({ ventas, puede, centro, onCambio }: { ventas: Venta[]; pue
                 {puede && ['pendiente_pago', 'comprobante_enviado'].includes(v.estado) && <Button size="small" variant="outlined" onClick={() => setPagar(v)}>{v.estado === 'comprobante_enviado' ? 'Pagó de otra forma' : 'Registrar pago'}</Button>}
                 {v.comprador_telefono && <Button size="small" color="success" startIcon={<WhatsAppIcon />} href={enlaceWhatsApp(v.comprador_telefono, mensajeVenta(v, centro))} target="_blank" rel="noopener">Enviar</Button>}
                 {v.comprobante_path && <Button size="small" onClick={() => verRespaldo(v.comprobante_path!).catch((e) => avisar(mensajeError(e), 'error'))}>Comprobante</Button>}
+                {puede && v.estado === 'pagada' && (
+                  <Button size="small" component="label">{v.comprobante_path ? 'Cambiar comprobante' : 'Adjuntar comprobante'}
+                    <input hidden type="file" accept="image/*,application/pdf" onChange={async (e) => {
+                      const f = e.target.files?.[0]; e.target.value = '';
+                      if (!f) return;
+                      try {
+                        const path = await subirRespaldo('poleras', f);
+                        await rpc('editar_venta_polera', { p_venta_id: v.id, p: { comprobante_path: path } });
+                        avisar('Comprobante guardado'); onCambio();
+                      } catch (err) { avisar(mensajeError(err), 'error'); }
+                    }} />
+                  </Button>
+                )}
                 {puede && v.entregada && <Button size="small" onClick={async () => { await rpc('entregar_venta_polera', { p_venta_id: v.id, p_entregada: false }); onCambio(); }}>Deshacer entrega</Button>}
                 {puede && <Button size="small" color="error" onClick={() => setAnular(v)}>{v.estado === 'comprobante_enviado' ? 'Rechazar' : 'Anular'}</Button>}
               </Stack>
