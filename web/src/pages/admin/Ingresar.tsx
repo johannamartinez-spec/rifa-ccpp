@@ -30,6 +30,9 @@ export default function Ingresar() {
         nav('/admin/mfa');
       } else {
         const { error: er } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${urlBase()}/admin/activar` });
+        if (er && /rate limit|over_email_send_rate_limit|security purposes/i.test(er.message)) {
+          throw new Error('Se pidieron varios enlaces seguidos y el servicio de correo gratuito permite pocos por hora. Use el último correo que le llegó (revise también Spam) o espere una hora antes de pedir otro.');
+        }
         if (er) throw er;
         setInfo('Si el correo está registrado, recibirá un enlace para crear una nueva contraseña.');
       }

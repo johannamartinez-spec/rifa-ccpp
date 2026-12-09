@@ -24,14 +24,29 @@ export default function Activar() {
   const [c1, setC1] = useState('');
   const [c2, setC2] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [pideCodigo, setPideCodigo] = useState(false);
+  const [codigo, setCodigo] = useState('');
   const ev = evaluarClave(c1);
 
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!ev.ok || c1 !== c2) return;
+    setError(null);
+    // Con verificación en dos pasos activa, Supabase exige el código antes de cambiar la contraseña.
+    const { data: niveles } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (niveles?.nextLevel === 'aal2' && niveles.currentLevel !== 'aal2') {
+      if (!pideCodigo || !codigo.trim()) { setPideCodigo(true); return; }
+      const { data: f } = await supabase.auth.mfa.listFactors();
+      const totp = f?.totp?.find((x) => x.status === 'verified');
+      if (!totp) { setError('No se encontró su verificación en dos pasos. Pida ayuda a otra persona de la directiva.'); return; }
+      const { error: ev2 } = await supabase.auth.mfa.challengeAndVerify({ factorId: totp.id, code: codigo.replace(/\s/g, '') });
+      if (ev2) { setError('Código incorrecto o vencido. Escriba el código que muestra ahora su aplicación de autenticación.'); return; }
+    }
     const { error: er } = await supabase.auth.updateUser({ password: c1 });
-    if (er) { setError(er.message); return; }
-    nav('/admin/mfa');
+    if (er) { setError(/AAL2/i.test(er.message) ? 'Falta confirmar el código de su aplicación de autenticación.' : er.message); return; }
+    const { data: ahora } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    await auth.recargar();
+    nav(ahora?.currentLevel === 'aal2' ? '/admin' : '/admin/mfa', { replace: true });
   };
 
   if (!auth.sesion && !auth.cargando) {
@@ -50,6 +65,11 @@ export default function Activar() {
             {!ev.ok && c1 && <Typography variant="body2" color="text.secondary">Falta: {ev.faltan.join(', ')}.</Typography>}
             <CampoClave label="Repetir contraseña" value={c2} onChange={(e) => setC2(e.target.value)} autoComplete="new-password"
               error={!!c2 && c1 !== c2} helperText={c2 && c1 !== c2 ? 'No coinciden' : ' '} required />
+            {pideCodigo && (
+              <TextField label="Código de verificación (6 dígitos)" value={codigo} onChange={(e) => setCodigo(e.target.value)} autoFocus
+                inputMode="numeric" autoComplete="one-time-code" inputProps={{ maxLength: 7 }}
+                helperText="Tiene activada la verificación en dos pasos: escriba el código que muestra su aplicación de autenticación." />
+            )}
             {error && <Alert severity="error">{error}</Alert>}
             <Button type="submit" variant="contained" size="large" disabled={!ev.ok || c1 !== c2}>Guardar</Button>
           </Stack>
