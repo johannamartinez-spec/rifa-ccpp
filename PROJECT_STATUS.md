@@ -122,3 +122,9 @@
 - Panel → Administración → Fotos de la portada: subir varias fotos (se achican a 1600 px), texto opcional, ordenar, ocultar, eliminar.
 - Portada: carrusel con avance cada 6 s, flechas, puntos y deslizar con el dedo; respeta "reducir movimiento".
 - Pruebas: DB 108/108, unitarias 35/35, E2E 22/22.
+
+## Sesión estable en el celular
+- auth.tsx: `mis_permisos` se reintenta (4 intentos con espera creciente); una falla de conexión ya no deja a la persona "sin rol" ni la manda a /admin/sin-acceso; la renovación automática del token no vuelve a consultar permisos. Pantalla "No pudimos comprobar su acceso · Reintentar".
+- SinAcceso: botón Reintentar y vuelve solo al panel si el rol existe.
+- Enlaces enviados: rifa-ccpp.vercel.app se reemplaza por tesoreria-ccpp.vercel.app. Chip de socios "Al día · falta período antiguo".
+- Pruebas: unitarias 37/37, E2E 23/23.

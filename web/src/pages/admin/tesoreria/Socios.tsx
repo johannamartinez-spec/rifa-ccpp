@@ -91,7 +91,7 @@ export default function Socios() {
                       <Stack alignItems="flex-end" gap={0.5}>
                         {s.estado === 'retirado' ? <Chip size="small" label="Retirado" />
                           : s.al_dia ? <Chip size="small" color="success" label="Al día" />
-                          : <Chip size="small" color="error" label={s.deuda_vencida ? `Debe ${clp(s.deuda_vencida)}` : 'Regularizar'} />}
+                          : <Chip size="small" color={s.deuda_vencida ? 'error' : 'warning'} label={s.deuda_vencida ? `Debe ${clp(s.deuda_vencida)}` : 'Al día · falta período antiguo'} />}
                         {s.estado === 'activo' && s.regularizacion === 'pendiente' && s.deuda_vencida > 0 && <Chip size="small" variant="outlined" color="warning" label="+ regularización" />}
                         {!s.rut && s.estado === 'activo' && <Typography variant="caption" color="text.secondary">sin RUT</Typography>}
                       </Stack>

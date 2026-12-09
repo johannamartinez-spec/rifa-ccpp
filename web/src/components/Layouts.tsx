@@ -23,7 +23,7 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import PeopleIcon from '@mui/icons-material/People';
 import SettingsIcon from '@mui/icons-material/Settings';
 import {
-  AppBar, Box, Collapse, Container, Divider, Drawer, IconButton, Link, List, ListItemButton, ListItemIcon, ListItemText, Toolbar, Typography, useMediaQuery,
+  Alert, AppBar, Box, Button, Collapse, Container, Divider, Drawer, IconButton, Link, List, ListItemButton, ListItemIcon, ListItemText, Toolbar, Typography, useMediaQuery,
 } from '@mui/material';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link as RLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -100,8 +100,22 @@ export function RequiereAdmin() {
   if (auth.cargando) return <Cargando />;
   if (!auth.sesion) return <Navigate to="/admin/ingresar" replace state={{ desde: loc.pathname }} />;
   if (auth.necesitaMfa) return <Navigate to="/admin/mfa" replace />;
+  if (auth.errorPermisos) return <SinConexionPermisos />;
   if (!auth.rol) return <Navigate to="/admin/sin-acceso" replace />;
   return <LayoutAdmin />;
+}
+
+function SinConexionPermisos() {
+  const auth = useAuth();
+  const [probando, setProbando] = useState(false);
+  return (
+    <Container maxWidth="sm" sx={{ py: 6 }}>
+      <Alert severity="info" sx={{ mb: 2 }}>No pudimos comprobar su acceso porque falló la conexión. Su sesión sigue abierta.</Alert>
+      <Button variant="contained" disabled={probando} onClick={async () => { setProbando(true); await auth.recargar(); setProbando(false); }}>
+        {probando ? 'Reintentando…' : 'Reintentar'}
+      </Button>
+    </Container>
+  );
 }
 
 function LayoutAdmin() {
