@@ -33,7 +33,7 @@ test.afterAll(async () => { await db.end(); });
 async function ingresar(page: Page, email: string) {
   await page.goto('/admin');
   await page.getByLabel('Correo').fill(email);
-  await page.getByLabel('Contraseña').fill(CLAVE);
+  await page.getByLabel(/^Contraseña/).fill(CLAVE);
   await page.getByRole('button', { name: 'Ingresar' }).click();
 }
 

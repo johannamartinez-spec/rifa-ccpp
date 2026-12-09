@@ -29,7 +29,7 @@ test.afterAll(async () => { await db.end(); });
 async function ingresar(page: Page) {
   await page.goto('/admin');
   await page.getByLabel('Correo').fill('tesorera@e2e.test');
-  await page.getByLabel('Contraseña').fill(CLAVE);
+  await page.getByLabel(/^Contraseña/).fill(CLAVE);
   await page.getByRole('button', { name: 'Ingresar' }).click();
   await expect(page.getByRole('heading', { name: 'Inicio' })).toBeVisible();
 }

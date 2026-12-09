@@ -128,3 +128,4 @@
 - SinAcceso: botón Reintentar y vuelve solo al panel si el rol existe.
 - Enlaces enviados: rifa-ccpp.vercel.app se reemplaza por tesoreria-ccpp.vercel.app. Chip de socios "Al día · falta período antiguo".
 - Pruebas: unitarias 37/37, E2E 23/23.
+- Contraseñas: botón "ojo" para mostrar la clave (Ingresar y Activar); Activar incluye el correo (autocomplete=username) para que el navegador guarde la clave NUEVA y no siga autocompletando la antigua; mensaje de clave incorrecta sugiere revisar autocompletado. E2E 24/24.

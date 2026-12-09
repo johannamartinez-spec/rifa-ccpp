@@ -31,7 +31,7 @@ async function ingresar(page: Page, email: string) {
   await page.goto('/admin');
   await expect(page).toHaveURL(/\/admin\/ingresar/);
   await page.getByLabel('Correo').fill(email);
-  await page.getByLabel('Contraseña').fill(CLAVE);
+  await page.getByLabel(/^Contraseña/).fill(CLAVE);
   await page.getByRole('button', { name: 'Ingresar' }).click();
 }
 
@@ -117,7 +117,7 @@ test('11: sin sesión o sin permiso no se accede al panel', async ({ page }) => 
   await page.goto('/admin/pagos');
   await expect(page).toHaveURL(/\/admin\/ingresar/);
   await page.getByLabel('Correo').fill('tesorera@e2e.test');
-  await page.getByLabel('Contraseña').fill('incorrecta');
+  await page.getByLabel(/^Contraseña/).fill('incorrecta');
   await page.getByRole('button', { name: 'Ingresar' }).click();
   await expect(page.getByText('Correo o contraseña incorrectos.')).toBeVisible();
 

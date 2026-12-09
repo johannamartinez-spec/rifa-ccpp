@@ -1,6 +1,8 @@
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import {
-  Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, Snackbar, TextField, Tooltip,
+  Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, InputAdornment, Snackbar, TextField, Tooltip, type TextFieldProps,
 } from '@mui/material';
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 
@@ -99,3 +101,18 @@ export function ProveedorAvisos({ children }: { children: ReactNode }) {
   );
 }
 export const useAviso = () => useContext(CtxAviso);
+
+/** Campo de contraseña con botón para mostrarla (ayuda a detectar claves antiguas autocompletadas). */
+export function CampoClave(props: TextFieldProps) {
+  const [ver, setVer] = useState(false);
+  return (
+    <TextField {...props} type={ver ? 'text' : 'password'}
+      InputProps={{ ...props.InputProps, endAdornment: (
+        <InputAdornment position="end">
+          <IconButton aria-label={ver ? 'Ocultar contraseña' : 'Mostrar contraseña'} onClick={() => setVer((v) => !v)} edge="end">
+            {ver ? <VisibilityOffIcon /> : <VisibilityIcon />}
+          </IconButton>
+        </InputAdornment>
+      ) }} />
+  );
+}

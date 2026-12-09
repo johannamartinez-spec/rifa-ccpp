@@ -1,6 +1,7 @@
 import { Alert, Button, Card, CardContent, Container, LinearProgress, Stack, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { CampoClave } from '../../components/comunes';
 import { useAuth } from '../../lib/auth';
 import { supabase } from '../../lib/supabase';
 
@@ -42,10 +43,12 @@ export default function Activar() {
         <CardContent>
           <Typography variant="h2" gutterBottom>Crear contraseña</Typography>
           <Stack gap={2}>
-            <TextField label="Nueva contraseña" type="password" value={c1} onChange={(e) => setC1(e.target.value)} autoComplete="new-password" required />
+            {/* el correo permite que el navegador guarde la contraseña NUEVA para esta cuenta (y no siga ofreciendo la antigua) */}
+            <TextField label="Correo" type="email" value={auth.sesion?.user.email ?? ''} autoComplete="username" InputProps={{ readOnly: true }} />
+            <CampoClave label="Nueva contraseña" value={c1} onChange={(e) => setC1(e.target.value)} autoComplete="new-password" required />
             <LinearProgress variant="determinate" value={ev.puntaje} color={ev.ok ? 'success' : 'warning'} />
             {!ev.ok && c1 && <Typography variant="body2" color="text.secondary">Falta: {ev.faltan.join(', ')}.</Typography>}
-            <TextField label="Repetir contraseña" type="password" value={c2} onChange={(e) => setC2(e.target.value)} autoComplete="new-password"
+            <CampoClave label="Repetir contraseña" value={c2} onChange={(e) => setC2(e.target.value)} autoComplete="new-password"
               error={!!c2 && c1 !== c2} helperText={c2 && c1 !== c2 ? 'No coinciden' : ' '} required />
             {error && <Alert severity="error">{error}</Alert>}
             <Button type="submit" variant="contained" size="large" disabled={!ev.ok || c1 !== c2}>Guardar</Button>

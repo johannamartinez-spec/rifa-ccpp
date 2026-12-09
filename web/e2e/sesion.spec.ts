@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 test('una falla de conexión al revisar permisos no saca a la tesorera del panel', async ({ page }) => {
   await page.goto('/admin');
   await page.getByLabel('Correo').fill('tesorera@e2e.test');
-  await page.getByLabel('Contraseña').fill('Clave-de-prueba-2026!');
+  await page.getByLabel(/^Contraseña/).fill('Clave-de-prueba-2026!');
   await page.getByRole('button', { name: 'Ingresar' }).click();
   await expect(page.getByRole('heading', { name: 'Inicio' })).toBeVisible();
 
@@ -24,4 +24,16 @@ test('una falla de conexión al revisar permisos no saca a la tesorera del panel
   await page.unroute('**/rest/v1/rpc/mis_permisos');
   await page.getByRole('button', { name: 'Reintentar' }).click();
   await expect(page.getByRole('heading', { name: 'Inicio' })).toBeVisible();
+});
+
+test('la contraseña se puede mostrar para revisar si el navegador completó una antigua', async ({ page }) => {
+  await page.goto('/admin/ingresar');
+  const campo = page.getByLabel(/^Contraseña/);
+  await campo.fill('clave-vieja');
+  await expect(campo).toHaveAttribute('type', 'password');
+  await page.getByRole('button', { name: 'Mostrar contraseña' }).click();
+  await expect(campo).toHaveAttribute('type', 'text');
+  await page.getByLabel('Correo').fill('tesorera@e2e.test');
+  await page.getByRole('button', { name: 'Ingresar' }).click();
+  await expect(page.getByText(/toque el ojo para revisarla/)).toBeVisible();
 });

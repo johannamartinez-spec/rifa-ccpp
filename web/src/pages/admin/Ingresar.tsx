@@ -2,6 +2,7 @@ import LockIcon from '@mui/icons-material/Lock';
 import { Alert, Box, Button, Card, CardContent, Container, Link, Stack, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { CampoClave } from '../../components/comunes';
 import { useAuth } from '../../lib/auth';
 import { supabase } from '../../lib/supabase';
 import { urlBase } from '../../lib/urlPublica';
@@ -25,7 +26,7 @@ export default function Ingresar() {
     try {
       if (modo === 'ingresar') {
         const { error: er } = await supabase.auth.signInWithPassword({ email: email.trim(), password: clave });
-        if (er) throw new Error(er.message === 'Invalid login credentials' ? 'Correo o contraseña incorrectos.' : er.message);
+        if (er) throw new Error(er.message === 'Invalid login credentials' ? 'Correo o contraseña incorrectos. Si el navegador completó la contraseña solo, puede ser una antigua guardada: toque el ojo para revisarla y escríbala de nuevo.' : er.message);
         nav('/admin/mfa');
       } else {
         const { error: er } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${urlBase()}/admin/activar` });
@@ -45,7 +46,7 @@ export default function Ingresar() {
           </Stack>
           <Stack gap={2}>
             <TextField label="Correo" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required />
-            {modo === 'ingresar' && <TextField label="Contraseña" type="password" value={clave} onChange={(e) => setClave(e.target.value)} autoComplete="current-password" required />}
+            {modo === 'ingresar' && <CampoClave label="Contraseña" value={clave} onChange={(e) => setClave(e.target.value)} autoComplete="current-password" required />}
             {error && <Alert severity="error">{error}</Alert>}
             {info && <Alert severity="info">{info}</Alert>}
             <Button type="submit" variant="contained" size="large" disabled={trabajando}>{modo === 'ingresar' ? 'Ingresar' : 'Enviar enlace'}</Button>
