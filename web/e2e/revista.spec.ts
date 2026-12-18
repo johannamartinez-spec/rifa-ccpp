@@ -141,4 +141,9 @@ test('la tesorera sube el tríptico y queda como 6 páginas para hojear y amplia
   await page.getByRole('button', { name: 'Cerrar' }).click();
   await page.getByRole('button', { name: 'Página siguiente' }).click();
   await expect(page.getByText('Página 2 de 6')).toBeVisible();
+  // ver el tríptico completo: las dos caras unidas como se imprimieron
+  await page.getByRole('button', { name: 'Ver tríptico completo' }).click();
+  await expect(page.getByRole('img', { name: 'Tríptico por fuera' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Tríptico por dentro' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar' }).click();
 });

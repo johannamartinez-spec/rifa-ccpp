@@ -5,11 +5,12 @@ import ShareIcon from '@mui/icons-material/Share';
 import CloseIcon from '@mui/icons-material/Close';
 import ZoomInIcon from '@mui/icons-material/ZoomIn';
 import ZoomOutIcon from '@mui/icons-material/ZoomOut';
+import ViewCarouselIcon from '@mui/icons-material/ViewCarousel';
 import { Box, Button, Container, Dialog, GlobalStyles, IconButton, Stack, Typography } from '@mui/material';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Cargando, ErrorCaja, useAviso } from '../../components/comunes';
-import PaginaRevista, { type PaginaRevistaDatos } from '../../components/revista/PaginaRevista';
+import PaginaRevista, { ASPECTO_PAGINA, type PaginaRevistaDatos } from '../../components/revista/PaginaRevista';
 import { mensajeError } from '../../lib/errores';
 import { urlPublica } from '../../lib/formato';
 import { supabase } from '../../lib/supabase';
@@ -37,6 +38,7 @@ export function VisorRevista({ completa = false }: { completa?: boolean }) {
   const toque = useRef<number | null>(null);
   const [ampliada, setAmpliada] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
+  const [completo, setCompleto] = useState(false);
 
   const cargar = async () => {
     setError(null);
@@ -47,7 +49,25 @@ export function VisorRevista({ completa = false }: { completa?: boolean }) {
   };
   useEffect(() => { void cargar(); }, []);
 
+  // Si la revista es sólo de imágenes (por ejemplo, un tríptico), la página toma la forma de esas imágenes.
+  const [aspecto, setAspecto] = useState(ASPECTO_PAGINA);
+  useEffect(() => {
+    if (!paginas?.length || !paginas.every((x) => x.tipo === 'imagen' && x.fotos[0])) { setAspecto(ASPECTO_PAGINA); return; }
+    let vivo = true;
+    const img = new Image();
+    img.onload = () => { if (vivo && img.naturalWidth && img.naturalHeight) setAspecto(Math.min(1.6, Math.max(0.4, img.naturalWidth / img.naturalHeight))); };
+    img.src = urlPublica(paginas[0].fotos[0]) ?? "";
+    return () => { vivo = false; };
+  }, [paginas]);
+
   const n = paginas?.length ?? 0;
+  // Tríptico subido como 6 imágenes: se pueden volver a unir sus dos caras tal como se imprimieron.
+  const caras = paginas && n === 6 && paginas.every((x) => x.tipo === 'imagen' && x.fotos[0])
+    ? [
+      { nombre: 'Por fuera', partes: [paginas[4], paginas[5], paginas[0]] },
+      { nombre: 'Por dentro', partes: [paginas[1], paginas[2], paginas[3]] },
+    ]
+    : null;
   const actual = Math.min(i, Math.max(0, n - 1));
 
   const ir = useCallback((hacia: number) => {
@@ -116,12 +136,18 @@ export function VisorRevista({ completa = false }: { completa?: boolean }) {
         '@keyframes revistaAnt': { from: { transform: 'rotateY(-115deg)', filter: 'brightness(.55)' }, to: { transform: 'rotateY(0deg)', filter: 'brightness(1)' } },
       }} />}
 
-      <Box className="revista-visor" sx={{ maxWidth: 540, mx: 'auto' }}>
+      <Box className="revista-visor" sx={{ mx: 'auto', maxWidth: 560 }}>
         <Typography component={completa ? 'h1' : 'h2'} sx={{ fontFamily: '"Archivo Black", system-ui', fontSize: { xs: 22, sm: 28 }, textAlign: 'center', mb: 0.5 }}>Revista CCPP</Typography>
         <Typography color="text.secondary" textAlign="center" sx={{ mb: 2, fontSize: 14 }}>
           Deslice con el dedo o use las flechas para pasar las páginas
         </Typography>
 
+        <Box sx={{
+          // ancho que deja la página completa a la vista: limitado por el ancho y por el alto de la pantalla
+          width: `min(100%, 560px, calc((100vh - ${completa ? 250 : 200}px) * ${aspecto.toFixed(4)}))`,
+          '@supports (height: 100svh)': { width: `min(100%, 560px, calc((100svh - ${completa ? 250 : 200}px) * ${aspecto.toFixed(4)}))` },
+          minWidth: 'min(100%, 240px)', mx: 'auto',
+        }}>
         <Box
           role="region" aria-roledescription="revista" aria-label={`Página ${actual + 1} de ${n}`}
           onTouchStart={(e) => { toque.current = e.touches[0].clientX; }}
@@ -133,12 +159,13 @@ export function VisorRevista({ completa = false }: { completa?: boolean }) {
           }}
           sx={{ position: 'relative', perspective: '1800px', borderRadius: 1, boxShadow: '0 10px 30px rgba(0,0,0,.22), 0 2px 6px rgba(0,0,0,.12)', '&::after': { content: '""', position: 'absolute', top: 0, bottom: 0, left: 0, width: 14, background: 'linear-gradient(90deg, rgba(0,0,0,.18), transparent)', pointerEvents: 'none', zIndex: 3 } }}
         >
-          <Box key={`d${debajo}`} aria-live="polite"><PaginaRevista p={paginas[debajo]} numero={debajo + 1} total={n} /></Box>
+          <Box key={`d${debajo}`} aria-live="polite"><PaginaRevista p={paginas[debajo]} numero={debajo + 1} total={n} aspecto={aspecto} /></Box>
           {encima !== null && vuelta && (
             <Box sx={{ position: 'absolute', inset: 0, zIndex: 2, transformOrigin: 'left center', backfaceVisibility: 'hidden', animation: `${vuelta.dir === 'sig' ? 'revistaSig' : 'revistaAnt'} ${DURACION}ms ease-in-out forwards`, boxShadow: '4px 0 18px rgba(0,0,0,.25)' }}>
-              <PaginaRevista p={paginas[encima]} numero={encima + 1} total={n} enlaces={false} />
+              <PaginaRevista p={paginas[encima]} numero={encima + 1} total={n} enlaces={false} aspecto={aspecto} />
             </Box>
           )}
+        </Box>
         </Box>
 
         <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mt: 2 }} className="no-imprimir">
@@ -153,11 +180,14 @@ export function VisorRevista({ completa = false }: { completa?: boolean }) {
         </Stack>
         <Typography textAlign="center" color="text.secondary" sx={{ mt: 1, fontSize: 14 }}>Página {actual + 1} de {n}</Typography>
 
-        {paginas[actual].tipo === 'imagen' && paginas[actual].fotos[0] && (
-          <Stack alignItems="center" sx={{ mt: 1.5 }} className="no-imprimir">
+        <Stack direction="row" gap={1} justifyContent="center" flexWrap="wrap" sx={{ mt: 1.5 }} className="no-imprimir">
+          {paginas[actual].tipo === 'imagen' && paginas[actual].fotos[0] && (
             <Button variant="contained" startIcon={<ZoomInIcon />} onClick={() => { setZoom(1); setAmpliada(paginas[actual].fotos[0]); }}>Ampliar para leer</Button>
-          </Stack>
-        )}
+          )}
+          {caras && (
+            <Button variant="contained" color="secondary" startIcon={<ViewCarouselIcon />} onClick={() => { setZoom(1); setCompleto(true); }}>Ver tríptico completo</Button>
+          )}
+        </Stack>
         <Stack direction="row" gap={1} justifyContent="center" sx={{ mt: 2 }} className="no-imprimir">
           <Button variant="outlined" startIcon={<ShareIcon />} onClick={compartir}>Compartir</Button>
           {completa
@@ -177,11 +207,30 @@ export function VisorRevista({ completa = false }: { completa?: boolean }) {
         </Box>
       </Dialog>
 
+      <Dialog fullScreen open={completo} onClose={() => setCompleto(false)} PaperProps={{ sx: { bgcolor: '#222' } }}>
+        <Stack direction="row" justifyContent="flex-end" gap={1} sx={{ position: 'fixed', top: 8, right: 8, zIndex: 2 }}>
+          <IconButton aria-label="Alejar" onClick={() => setZoom((z) => Math.max(1, z - 0.75))} disabled={zoom <= 1} sx={{ bgcolor: 'rgba(255,255,255,.9)', '&:hover': { bgcolor: '#fff' } }}><ZoomOutIcon /></IconButton>
+          <IconButton aria-label="Acercar" onClick={() => setZoom((z) => Math.min(3.25, z + 0.75))} disabled={zoom >= 3.25} sx={{ bgcolor: 'rgba(255,255,255,.9)', '&:hover': { bgcolor: '#fff' } }}><ZoomInIcon /></IconButton>
+          <IconButton aria-label="Cerrar" onClick={() => setCompleto(false)} sx={{ bgcolor: 'rgba(255,255,255,.9)', '&:hover': { bgcolor: '#fff' } }}><CloseIcon /></IconButton>
+        </Stack>
+        <Box sx={{ overflow: 'auto', height: '100%', p: 1.5, pt: 8 }}>
+          {caras?.map((cara) => (
+            <Box key={cara.nombre} sx={{ mb: 3, width: `${zoom * 100}%`, maxWidth: zoom === 1 ? 1400 : 'none', mx: 'auto' }}>
+              <Typography sx={{ color: '#fff', fontWeight: 700, mb: 1 }}>{cara.nombre}</Typography>
+              <Box role="img" aria-label={`Tríptico ${cara.nombre.toLowerCase()}`} sx={{ display: 'flex', boxShadow: '0 6px 24px rgba(0,0,0,.5)' }}>
+                {cara.partes.map((pg) => <Box key={pg.id} component="img" src={urlPublica(pg.fotos[0])} alt="" sx={{ display: 'block', width: '33.3334%', height: 'auto' }} />)}
+              </Box>
+            </Box>
+          ))}
+          <Typography sx={{ color: 'rgba(255,255,255,.7)', textAlign: 'center', fontSize: 14 }}>Use los botones de lupa para acercar y deslice para recorrerlo.</Typography>
+        </Box>
+      </Dialog>
+
       {/* versión para imprimir / guardar como PDF: todas las páginas, una por hoja */}
       {completa && <Box className="revista-impresion" sx={{ display: 'none' }}>
         {paginas.map((pg, k) => (
-          <Box key={pg.id} sx={{ width: '146mm', mx: 'auto', breakInside: 'avoid', ...(k < n - 1 ? { breakAfter: 'page', pageBreakAfter: 'always' } : {}) }}>
-            <PaginaRevista p={pg} numero={k + 1} total={n} enlaces={false} />
+          <Box key={pg.id} sx={{ width: `${Math.min(146, 206 * aspecto).toFixed(1)}mm`, mx: 'auto', breakInside: 'avoid', ...(k < n - 1 ? { breakAfter: 'page', pageBreakAfter: 'always' } : {}) }}>
+            <PaginaRevista p={pg} numero={k + 1} total={n} enlaces={false} aspecto={aspecto} />
           </Box>
         ))}
       </Box>}

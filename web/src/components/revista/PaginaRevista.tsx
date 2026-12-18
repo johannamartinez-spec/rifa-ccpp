@@ -124,9 +124,12 @@ function Pie({ numero, total, claro = false }: { numero?: number; total?: number
  * Una página de la revista. Todo se mide en "cqw" (porcentaje del ancho de la página),
  * así la misma página se ve igual en el celular, en el computador, en miniatura y al imprimir.
  */
-export default function PaginaRevista({ p, numero, total, enlaces = true }: { p: PaginaRevistaDatos; numero?: number; total?: number; enlaces?: boolean }) {
+/** Proporción normal de la página (ancho / alto). */
+export const ASPECTO_PAGINA = 3 / 4.25;
+
+export default function PaginaRevista({ p, numero, total, enlaces = true, aspecto = ASPECTO_PAGINA }: { p: PaginaRevistaDatos; numero?: number; total?: number; enlaces?: boolean; aspecto?: number }) {
   const c = COLORES[p.color] ?? COLORES.celeste;
-  const base = { containerType: 'inline-size', position: 'relative', width: '100%', aspectRatio: '3 / 4.25', overflow: 'hidden', bgcolor: PAPEL, color: TINTA, fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', userSelect: 'none' } as const;
+  const base = { containerType: 'inline-size', position: 'relative', width: '100%', aspectRatio: String(aspecto), overflow: 'hidden', bgcolor: PAPEL, color: TINTA, fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', userSelect: 'none' } as const;
 
   if (p.tipo === 'imagen') {
     // página hecha de una imagen (por ejemplo, una parte del tríptico): se ve completa, sin recortes
