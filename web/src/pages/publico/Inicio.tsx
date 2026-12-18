@@ -30,7 +30,14 @@ export default function Inicio() {
   const otras = rifas?.filter((r) => r.estado !== 'activa') ?? [];
 
   return (
-    <Container maxWidth="md" sx={{ py: 3 }}>
+    <Container maxWidth="lg" sx={{
+      py: 3, display: 'grid', columnGap: 4,
+      // celular: todo en una columna (rifas antes de la revista); computador: rifas en la columna derecha
+      gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) 340px' },
+      gridTemplateAreas: { xs: '"arriba" "rifas" "revista"', md: '"arriba rifas" "revista rifas"' },
+      alignItems: 'start',
+    }}>
+      <Box sx={{ gridArea: 'arriba' }}>
       <Carrusel />
       <Grid container spacing={1.5} sx={{ mb: 4 }}>
         {([
@@ -52,25 +59,28 @@ export default function Inicio() {
           </Grid>
         ))}
       </Grid>
-      <Typography variant="h1" gutterBottom id="rifas">Rifas solidarias</Typography>
-      <Typography color="text.secondary" sx={{ mb: 3 }}>
+      </Box>
+      <Box component="aside" aria-label="Rifas solidarias" sx={{ gridArea: 'rifas', position: { md: 'sticky' }, top: { md: 16 }, mb: { xs: 2, md: 0 } }}>
+      <Typography variant="h2" gutterBottom id="rifas" sx={{ fontSize: { xs: 26, md: 24 }, fontWeight: 800 }}>Rifas solidarias</Typography>
+      <Typography color="text.secondary" sx={{ mb: 2 }}>
         Elige tus números desde el celular, transfiere y envía tu comprobante. No necesitas crear una cuenta.
       </Typography>
       <ErrorCaja error={error} onReintentar={cargar} />
       {!rifas && !error && <Cargando />}
-      {rifas && activas.length === 0 && <Typography sx={{ mb: 3 }}>En este momento no hay rifas con venta abierta.</Typography>}
+      {rifas && activas.length === 0 && <Typography sx={{ mb: 2 }}>En este momento no hay rifas con venta abierta.</Typography>}
       <Grid container spacing={2}>
         {activas.map((r) => <Grid item xs={12} key={r.id}><TarjetaRifa r={r} destacada /></Grid>)}
       </Grid>
       {otras.length > 0 && (
         <>
-          <Typography variant="h3" sx={{ mt: 4, mb: 2 }}>Rifas anteriores y cerradas</Typography>
-          <Grid container spacing={2}>
-            {otras.map((r) => <Grid item xs={12} sm={6} key={r.id}><TarjetaRifa r={r} /></Grid>)}
+          <Typography variant="h3" sx={{ mt: 3, mb: 1.5, fontSize: 18 }}>Rifas anteriores y cerradas</Typography>
+          <Grid container spacing={1.5}>
+            {otras.map((r) => <Grid item xs={12} sm={6} md={12} key={r.id}><TarjetaRifa r={r} /></Grid>)}
           </Grid>
         </>
       )}
-      <Box sx={{ mt: 5, pt: 3, borderTop: 1, borderColor: 'divider' }}><VisorRevista /></Box>
+      </Box>
+      <Box sx={{ gridArea: 'revista', mt: { xs: 3, md: 1 }, pt: { xs: 3, md: 0 }, borderTop: { xs: 1, md: 0 }, borderColor: 'divider' }}><VisorRevista /></Box>
     </Container>
   );
 }
