@@ -137,3 +137,4 @@
 - Fuentes locales @fontsource/archivo-black y @fontsource/caveat (CSP sin fuentes externas).
 - Pruebas: DB 111/111, unitarias 34/34, E2E 26/26.
 - Tríptico/folleto: Panel → Revista → "Subir tríptico": 2 imágenes (cara con portada primero) → se cortan en 3 en el navegador (JPEG ≤2400 px) y se ordenan portada → interior 1-3 → solapa → contratapa (lib/folleto.ts). Nuevo tipo de página `imagen` (imagen completa con fondo difuminado) y botón público "Ampliar para leer" con acercar/alejar. Opción de ocultar las demás páginas. Pruebas: unitarias 35/35, E2E revista 3/3.
+- La revista se muestra incrustada al final del Inicio (VisorRevista); la tarjeta "Revista CCPP" se quitó. /revista sigue existiendo (PDF con ?imprimir=1). Migración 0022 asegura el tipo 'imagen' si 0021 se aplicó en su versión anterior. E2E 27/27.
