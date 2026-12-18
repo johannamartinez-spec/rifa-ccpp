@@ -11,6 +11,7 @@ import HomeIcon from '@mui/icons-material/Home';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import CheckroomIcon from '@mui/icons-material/Checkroom';
+import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import Diversity3Icon from '@mui/icons-material/Diversity3';
 import InsightsIcon from '@mui/icons-material/Insights';
@@ -54,6 +55,7 @@ export function LayoutPublico() {
             </Typography>
             <Typography variant="caption" sx={{ opacity: 0.85 }} noWrap display="block">{cfg['institucion.colegio']}</Typography>
           </Box>
+          <Link component={RLink} to="/revista" color="inherit" underline="always" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Revista</Link>
           <Link component={RLink} to="/socios" color="inherit" underline="always" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Socios</Link>
         </Toolbar>
       </AppBar>
@@ -91,6 +93,7 @@ const MENU: { a: string; t: string; i: ReactNode; p: string | string[]; g: strin
   { g: 'Administración', a: '/admin/usuarios', t: 'Usuarios y roles', i: <GroupIcon />, p: 'usuarios.gestionar' },
   { g: 'Administración', a: '/admin/auditoria', t: 'Bitácora', i: <HistoryIcon />, p: 'auditoria.ver' },
   { g: 'Administración', a: '/admin/portada', t: 'Fotos de la portada', i: <PhotoLibraryIcon />, p: 'configuracion.gestionar' },
+  { g: 'Administración', a: '/admin/revista', t: 'Revista', i: <AutoStoriesIcon />, p: 'configuracion.gestionar' },
   { g: 'Administración', a: '/admin/configuracion', t: 'Configuración', i: <SettingsIcon />, p: 'configuracion.gestionar' },
 ];
 

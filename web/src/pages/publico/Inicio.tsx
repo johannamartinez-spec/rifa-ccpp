@@ -1,6 +1,7 @@
 import CheckroomIcon from '@mui/icons-material/Checkroom';
 import ConfirmationNumberIcon from '@mui/icons-material/ConfirmationNumber';
 import EventIcon from '@mui/icons-material/Event';
+import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 import PersonIcon from '@mui/icons-material/Person';
 import { Box, Button, Card, CardActionArea, CardContent, CardMedia, Chip, Container, Grid, Stack, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
@@ -36,8 +37,9 @@ export default function Inicio() {
           ['#rifas', <ConfirmationNumberIcon key="r" />, 'Comprar rifa', 'Elija sus números y pague por transferencia'],
           ['/tienda', <CheckroomIcon key="p" />, 'Comprar poleras', 'Modelos y tallas disponibles'],
           ['/socios', <PersonIcon key="s" />, 'Socios: mis cuotas', 'Ingrese con su RUT y clave'],
+          ['/revista', <AutoStoriesIcon key="v" />, 'Revista CCPP', 'Actividades y aportes al colegio'],
         ] as [string, React.ReactNode, string, string][]).map(([a, i, t, d]) => (
-          <Grid item xs={12} sm={4} key={t}>
+          <Grid item xs={12} sm={6} md={3} key={t}>
             <Card sx={{ height: '100%' }}>
               <CardActionArea {...(a.startsWith('#') ? { href: a } : { component: Link, to: a })} sx={{ height: '100%' }}>
                 <CardContent>

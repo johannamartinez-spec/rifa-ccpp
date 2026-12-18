@@ -43,6 +43,8 @@ const Notificaciones = lazy(() => import('./pages/admin/Notificaciones'));
 const Auditoria = lazy(() => import('./pages/admin/Auditoria'));
 const Configuracion = lazy(() => import('./pages/admin/Configuracion'));
 const FotosPortada = lazy(() => import('./pages/admin/FotosPortada'));
+const RevistaAdmin = lazy(() => import('./pages/admin/RevistaAdmin'));
+const Revista = lazy(() => import('./pages/publico/Revista'));
 
 export default function App() {
   if (configuracionFaltante) {
@@ -67,6 +69,7 @@ export default function App() {
           <Route path="socios" element={<PortalSocio />} />
           <Route path="socios/solicitar" element={<SolicitarAcceso />} />
           <Route path="tienda" element={<TiendaPoleras />} />
+          <Route path="revista" element={<Revista />} />
           <Route path="tienda/pedido" element={<ConsultarPedido />} />
           <Route path="familia/:token" element={<FolioFamilia />} />
         </Route>
@@ -98,6 +101,7 @@ export default function App() {
           <Route path="auditoria" element={<Permiso p="auditoria.ver"><Auditoria /></Permiso>} />
           <Route path="configuracion" element={<Permiso p="configuracion.gestionar"><Configuracion /></Permiso>} />
           <Route path="portada" element={<Permiso p="configuracion.gestionar"><FotosPortada /></Permiso>} />
+          <Route path="revista" element={<Permiso p="configuracion.gestionar"><RevistaAdmin /></Permiso>} />
         </Route>
         <Route path="*" element={<LayoutPublico />}>
           <Route path="*" element={<Container sx={{ py: 6 }}><Alert severity="info">Página no encontrada.</Alert></Container>} />
