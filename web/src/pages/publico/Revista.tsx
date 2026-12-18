@@ -18,12 +18,21 @@ import { urlBase } from '../../lib/urlPublica';
 type Vuelta = { desde: number; hacia: number; dir: 'sig' | 'ant' } | null;
 const DURACION = 650;
 
+/** Página /revista: el visor completo (enlace directo a páginas, imprimir). */
 export default function Revista() {
+  return <VisorRevista completa />;
+}
+
+/**
+ * Visor de la revista. `completa`: en su propia página (guarda la página en la dirección y permite imprimir);
+ * si no, va incrustado (por ejemplo al final del inicio) y el PDF se descarga desde /revista.
+ */
+export function VisorRevista({ completa = false }: { completa?: boolean }) {
   const avisar = useAviso();
   const [params, setParams] = useSearchParams();
   const [paginas, setPaginas] = useState<PaginaRevistaDatos[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [i, setI] = useState(() => Math.max(0, Number(params.get('p') ?? 1) - 1));
+  const [i, setI] = useState(() => (completa ? Math.max(0, Number(params.get('p') ?? 1) - 1) : 0));
   const [vuelta, setVuelta] = useState<Vuelta>(null);
   const toque = useRef<number | null>(null);
   const [ampliada, setAmpliada] = useState<string | null>(null);
@@ -51,19 +60,27 @@ export default function Revista() {
 
   // la página actual queda en la dirección, para compartir una página puntual
   useEffect(() => {
-    if (!n) return;
+    if (!n || !completa) return;
     const p = String(actual + 1);
     if (params.get('p') !== p) setParams({ p }, { replace: true });
-  }, [actual, n, params, setParams]);
+  }, [actual, n, params, setParams, completa]);
 
   useEffect(() => {
+    if (!completa) return;
     const tecla = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') ir(actual + 1);
       if (e.key === 'ArrowLeft') ir(actual - 1);
     };
     window.addEventListener('keydown', tecla);
     return () => window.removeEventListener('keydown', tecla);
-  }, [ir, actual]);
+  }, [ir, actual, completa]);
+
+  useEffect(() => {
+    if (completa && paginas?.length && params.get('imprimir') === '1') {
+      const t = window.setTimeout(() => window.print(), 900);
+      return () => window.clearTimeout(t);
+    }
+  }, [completa, paginas, params]);
 
   const compartir = async () => {
     const url = `${urlBase()}/revista`;
@@ -73,16 +90,16 @@ export default function Revista() {
     avisar('Abriendo WhatsApp…');
   };
 
-  if (error) return <Container sx={{ py: 3 }}><ErrorCaja error={error} onReintentar={cargar} /></Container>;
-  if (!paginas) return <Cargando />;
-  if (n === 0) return <Container sx={{ py: 4 }}><Typography>La revista estará disponible pronto.</Typography></Container>;
+  if (error) return completa ? <Container sx={{ py: 3 }}><ErrorCaja error={error} onReintentar={cargar} /></Container> : null;
+  if (!paginas) return completa ? <Cargando /> : null;
+  if (n === 0) return completa ? <Container sx={{ py: 4 }}><Typography>La revista estará disponible pronto.</Typography></Container> : null;
 
   const debajo = vuelta ? (vuelta.dir === 'sig' ? vuelta.hacia : vuelta.desde) : actual;
   const encima = vuelta ? (vuelta.dir === 'sig' ? vuelta.desde : vuelta.hacia) : null;
 
   return (
-    <Box className="revista-raiz" sx={{ py: { xs: 2, sm: 3 }, px: 1.5 }}>
-      <GlobalStyles styles={{
+    <Box className="revista-raiz" component="section" aria-label="Revista CCPP" sx={completa ? { py: { xs: 2, sm: 3 }, px: 1.5 } : { py: 1 }}>
+      {completa && <GlobalStyles styles={{
         '@keyframes revistaSig': { from: { transform: 'rotateY(0deg)', filter: 'brightness(1)' }, to: { transform: 'rotateY(-115deg)', filter: 'brightness(.55)' } },
         '@keyframes revistaAnt': { from: { transform: 'rotateY(-115deg)', filter: 'brightness(.55)' }, to: { transform: 'rotateY(0deg)', filter: 'brightness(1)' } },
         '@page': { size: 'A5 portrait', margin: 0 },
@@ -93,10 +110,14 @@ export default function Revista() {
           body: { background: '#fff !important', margin: 0 },
           '.revista-raiz, main': { padding: '0 !important', margin: '0 !important' },
         },
-      }} />
+      }} />}
+      {!completa && <GlobalStyles styles={{
+        '@keyframes revistaSig': { from: { transform: 'rotateY(0deg)', filter: 'brightness(1)' }, to: { transform: 'rotateY(-115deg)', filter: 'brightness(.55)' } },
+        '@keyframes revistaAnt': { from: { transform: 'rotateY(-115deg)', filter: 'brightness(.55)' }, to: { transform: 'rotateY(0deg)', filter: 'brightness(1)' } },
+      }} />}
 
       <Box className="revista-visor" sx={{ maxWidth: 540, mx: 'auto' }}>
-        <Typography component="h1" sx={{ fontFamily: '"Archivo Black", system-ui', fontSize: { xs: 22, sm: 28 }, textAlign: 'center', mb: 0.5 }}>Revista CCPP</Typography>
+        <Typography component={completa ? 'h1' : 'h2'} sx={{ fontFamily: '"Archivo Black", system-ui', fontSize: { xs: 22, sm: 28 }, textAlign: 'center', mb: 0.5 }}>Revista CCPP</Typography>
         <Typography color="text.secondary" textAlign="center" sx={{ mb: 2, fontSize: 14 }}>
           Deslice con el dedo o use las flechas para pasar las páginas
         </Typography>
@@ -139,7 +160,9 @@ export default function Revista() {
         )}
         <Stack direction="row" gap={1} justifyContent="center" sx={{ mt: 2 }} className="no-imprimir">
           <Button variant="outlined" startIcon={<ShareIcon />} onClick={compartir}>Compartir</Button>
-          <Button variant="outlined" startIcon={<PictureAsPdfIcon />} onClick={() => window.print()}>Descargar PDF</Button>
+          {completa
+            ? <Button variant="outlined" startIcon={<PictureAsPdfIcon />} onClick={() => window.print()}>Descargar PDF</Button>
+            : <Button variant="outlined" startIcon={<PictureAsPdfIcon />} href="/revista?imprimir=1" target="_blank">Descargar PDF</Button>}
         </Stack>
       </Box>
 
@@ -155,13 +178,13 @@ export default function Revista() {
       </Dialog>
 
       {/* versión para imprimir / guardar como PDF: todas las páginas, una por hoja */}
-      <Box className="revista-impresion" sx={{ display: 'none' }}>
+      {completa && <Box className="revista-impresion" sx={{ display: 'none' }}>
         {paginas.map((pg, k) => (
           <Box key={pg.id} sx={{ width: '146mm', mx: 'auto', breakInside: 'avoid', ...(k < n - 1 ? { breakAfter: 'page', pageBreakAfter: 'always' } : {}) }}>
             <PaginaRevista p={pg} numero={k + 1} total={n} enlaces={false} />
           </Box>
         ))}
-      </Box>
+      </Box>}
     </Box>
   );
 }

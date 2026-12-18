@@ -1,12 +1,12 @@
 import CheckroomIcon from '@mui/icons-material/Checkroom';
 import ConfirmationNumberIcon from '@mui/icons-material/ConfirmationNumber';
 import EventIcon from '@mui/icons-material/Event';
-import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 import PersonIcon from '@mui/icons-material/Person';
 import { Box, Button, Card, CardActionArea, CardContent, CardMedia, Chip, Container, Grid, Stack, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Carrusel from '../../components/Carrusel';
+import { VisorRevista } from './Revista';
 import { Cargando, ErrorCaja } from '../../components/comunes';
 import { mensajeError } from '../../lib/errores';
 import { ESTADO_RIFA } from '../../lib/estados';
@@ -37,9 +37,8 @@ export default function Inicio() {
           ['#rifas', <ConfirmationNumberIcon key="r" />, 'Comprar rifa', 'Elija sus números y pague por transferencia'],
           ['/tienda', <CheckroomIcon key="p" />, 'Comprar poleras', 'Modelos y tallas disponibles'],
           ['/socios', <PersonIcon key="s" />, 'Socios: mis cuotas', 'Ingrese con su RUT y clave'],
-          ['/revista', <AutoStoriesIcon key="v" />, 'Revista CCPP', 'Actividades y aportes al colegio'],
         ] as [string, React.ReactNode, string, string][]).map(([a, i, t, d]) => (
-          <Grid item xs={12} sm={6} md={3} key={t}>
+          <Grid item xs={12} sm={4} key={t}>
             <Card sx={{ height: '100%' }}>
               <CardActionArea {...(a.startsWith('#') ? { href: a } : { component: Link, to: a })} sx={{ height: '100%' }}>
                 <CardContent>
@@ -71,6 +70,7 @@ export default function Inicio() {
           </Grid>
         </>
       )}
+      <Box sx={{ mt: 5, pt: 3, borderTop: 1, borderColor: 'divider' }}><VisorRevista /></Box>
     </Container>
   );
 }

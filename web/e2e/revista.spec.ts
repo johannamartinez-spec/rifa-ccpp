@@ -30,9 +30,13 @@ async function ingresar(page: Page) {
 const revista = (page: Page) => page.locator('[aria-roledescription="revista"]');
 
 test('el público hojea la revista desde la portada del sitio', async ({ page }) => {
+  // la revista se hojea al final del inicio, sin salir de la página
   await page.goto('/');
-  await page.getByRole('link', { name: /Revista CCPP/ }).click();
-  await expect(page).toHaveURL(/\/revista/);
+  await expect(revista(page)).toContainText('Centro de Padres y Madres El Sol');
+  await page.getByRole('button', { name: 'Página siguiente' }).click();
+  await expect(revista(page)).toContainText('Café literario');
+  await expect(page).toHaveURL(/localhost:\d+\/$/);
+  await page.goto('/revista');
   await expect(revista(page)).toContainText('Centro de Padres y Madres El Sol');
   await page.getByRole('button', { name: 'Página siguiente' }).click();
   await expect(revista(page)).toContainText('Café literario');
