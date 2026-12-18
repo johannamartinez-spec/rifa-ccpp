@@ -129,3 +129,11 @@
 - Enlaces enviados: rifa-ccpp.vercel.app se reemplaza por tesoreria-ccpp.vercel.app. Chip de socios "Al día · falta período antiguo".
 - Pruebas: unitarias 37/37, E2E 23/23.
 - Contraseñas: botón "ojo" para mostrar la clave (Ingresar y Activar); Activar incluye el correo (autocomplete=username) para que el navegador guarde la clave NUEVA y no siga autocompletando la antigua; mensaje de clave incorrecta sugiere revisar autocompletado. E2E 24/24.
+
+## Revista de actividades y aportes (0021)
+- Tabla `revista_paginas` (portada / actividad / contraportada; color rosa·celeste·amarillo·verde; etiqueta, título, texto con viñetas, dato destacado, frase manuscrita, hasta 6 fotos en `rifas-publico/revista/`). RLS: público ve visibles; edita `configuracion.gestionar`. Precargada con el tríptico 2026 (sin datos personales ni cuenta bancaria).
+- Público `/revista`: hojeo con vuelta de página 3D, deslizar, flechas/teclado, puntos, `?p=N` para compartir una página, Compartir (WhatsApp) y Descargar PDF (A5, una página por hoja). Enlace en el encabezado y tarjeta en Inicio.
+- Panel → Administración → Revista: miniaturas, ordenar, ocultar, editar con vista previa y aviso si el texto no cabe, fotos (principal + collage).
+- Fuentes locales @fontsource/archivo-black y @fontsource/caveat (CSP sin fuentes externas).
+- Pruebas: DB 111/111, unitarias 34/34, E2E 26/26.
+- Tríptico/folleto: Panel → Revista → "Subir tríptico": 2 imágenes (cara con portada primero) → se cortan en 3 en el navegador (JPEG ≤2400 px) y se ordenan portada → interior 1-3 → solapa → contratapa (lib/folleto.ts). Nuevo tipo de página `imagen` (imagen completa con fondo difuminado) y botón público "Ampliar para leer" con acercar/alejar. Opción de ocultar las demás páginas. Pruebas: unitarias 35/35, E2E revista 3/3.
