@@ -8,11 +8,22 @@ const TEXTOS: { clave: string; etiqueta: string; ayuda?: string }[] = [
   { clave: 'institucion.colegio', etiqueta: 'Nombre del colegio' },
   { clave: 'institucion.centro_padres', etiqueta: 'Nombre del Centro de Padres' },
   { clave: 'institucion.contacto', etiqueta: 'Contacto público (correo o teléfono de Tesorería)' },
+  { clave: 'portada.lema', etiqueta: 'Inicio: frase destacada' },
+  { clave: 'portada.bienvenida', etiqueta: 'Inicio: Quiénes somos', ayuda: 'Texto breve de presentación' },
+  { clave: 'portada.mision', etiqueta: 'Inicio: Misión' },
+  { clave: 'portada.vision', etiqueta: 'Inicio: Visión' },
+  { clave: 'portada.valores', etiqueta: 'Inicio: Valores', ayuda: 'Uno por línea' },
+  { clave: 'aportes.info_pago', etiqueta: 'Aportes voluntarios: datos para transferir', ayuda: 'Banco, tipo y N° de cuenta, RUT, nombre, correo. Se muestran en la página Aportar' },
+  { clave: 'institucion.whatsapp', etiqueta: 'WhatsApp de Tesorería', ayuda: 'Con código de país, sin + ni espacios. Ej: 56912345678. Para que envíen comprobantes de aportes' },
+  { clave: 'institucion.instagram', etiqueta: 'Instagram del Centro de Padres (sin @)', ayuda: 'Ej: ccpp_el_sol. Vacío = no se muestra' },
+  { clave: 'institucion.horario', etiqueta: 'Horario de atención', ayuda: 'Ej: Viernes 14:30 horas en el colegio. Vacío = no se muestra' },
   { clave: 'institucion.url_publica', etiqueta: 'URL pública de la aplicación', ayuda: 'Se usa en los enlaces que se envían por WhatsApp, QR y correo. Debe ser: https://tesoreria-ccpp.vercel.app' },
   { clave: 'poleras.info_pago', etiqueta: 'Tienda de poleras: datos para transferir', ayuda: 'Banco, tipo y N° de cuenta, RUT, nombre, correo. Vacío = se usan los de la última rifa' },
   { clave: 'poleras.retiro', etiqueta: 'Tienda de poleras: cómo se entregan', ayuda: 'Ej: Se retiran en secretaría del colegio de lunes a viernes' },
   { clave: 'drive.cuenta_institucional', etiqueta: 'Correo de la cuenta Google institucional de Tesorería', ayuda: 'Sólo esta cuenta podrá conectarse para los respaldos en Drive' },
 ];
+
+const LARGOS = ['poleras.info_pago', 'aportes.info_pago', 'portada.bienvenida', 'portada.mision', 'portada.vision', 'portada.valores'];
 
 export default function Configuracion() {
   const avisar = useAviso();
@@ -53,7 +64,7 @@ export default function Configuracion() {
         <Grid container spacing={2}>
           {TEXTOS.map((t) => (
             <Grid item xs={12} md={6} key={t.clave}>
-              <TextField label={t.etiqueta} helperText={t.ayuda} multiline={t.clave === 'poleras.info_pago'} minRows={t.clave === 'poleras.info_pago' ? 3 : undefined} value={borrador[t.clave] ?? ''} onChange={(e) => setBorrador({ ...borrador, [t.clave]: e.target.value })} />
+              <TextField label={t.etiqueta} helperText={t.ayuda} multiline={LARGOS.includes(t.clave)} minRows={LARGOS.includes(t.clave) ? 3 : undefined} value={borrador[t.clave] ?? ''} onChange={(e) => setBorrador({ ...borrador, [t.clave]: e.target.value })} />
             </Grid>
           ))}
           <Grid item xs={12} md={6}>

@@ -45,6 +45,7 @@ const Configuracion = lazy(() => import('./pages/admin/Configuracion'));
 const FotosPortada = lazy(() => import('./pages/admin/FotosPortada'));
 const RevistaAdmin = lazy(() => import('./pages/admin/RevistaAdmin'));
 const Revista = lazy(() => import('./pages/publico/Revista'));
+const Aportar = lazy(() => import('./pages/publico/Aportar'));
 
 export default function App() {
   if (configuracionFaltante) {
@@ -70,6 +71,7 @@ export default function App() {
           <Route path="socios/solicitar" element={<SolicitarAcceso />} />
           <Route path="tienda" element={<TiendaPoleras />} />
           <Route path="revista" element={<Revista />} />
+          <Route path="aportar" element={<Aportar />} />
           <Route path="tienda/pedido" element={<ConsultarPedido />} />
           <Route path="familia/:token" element={<FolioFamilia />} />
         </Route>

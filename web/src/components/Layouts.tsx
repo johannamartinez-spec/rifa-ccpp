@@ -24,54 +24,15 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import PeopleIcon from '@mui/icons-material/People';
 import SettingsIcon from '@mui/icons-material/Settings';
 import {
-  Alert, AppBar, Box, Button, Collapse, Container, Divider, Drawer, IconButton, Link, List, ListItemButton, ListItemIcon, ListItemText, Toolbar, Typography, useMediaQuery,
+  Alert, AppBar, Box, Button, Collapse, Container, Divider, Drawer, IconButton, List, ListItemButton, ListItemIcon, ListItemText, Toolbar, Typography, useMediaQuery,
 } from '@mui/material';
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link as RLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
-import { supabase } from '../lib/supabase';
 import { Cargando } from './comunes';
 
-export function useConfigPublica() {
-  const [cfg, setCfg] = useState<Record<string, string>>({});
-  useEffect(() => {
-    supabase.from('configuraciones').select('clave, valor').eq('publica', true).then(({ data }) => {
-      setCfg(Object.fromEntries((data ?? []).map((c) => [c.clave, String(c.valor ?? '')])));
-    });
-  }, []);
-  return cfg;
-}
-
-export function LayoutPublico() {
-  const cfg = useConfigPublica();
-  return (
-    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <AppBar position="sticky" color="primary" elevation={0}>
-        <Toolbar sx={{ gap: 1 }}>
-          <img src="/logo.png" alt="Logo del Centro de Padres" style={{ height: 40, width: 'auto' }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography component={RLink} to="/" sx={{ color: 'inherit', textDecoration: 'none', fontWeight: 800, display: 'block' }} noWrap>
-              {cfg['institucion.centro_padres'] || 'Centro de Padres'}
-            </Typography>
-            <Typography variant="caption" sx={{ opacity: 0.85 }} noWrap display="block">{cfg['institucion.colegio']}</Typography>
-          </Box>
-          <Link component={RLink} to="/revista" color="inherit" underline="always" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Revista</Link>
-          <Link component={RLink} to="/socios" color="inherit" underline="always" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>Socios</Link>
-        </Toolbar>
-      </AppBar>
-      <Box component="main" sx={{ flex: 1 }}>
-        <Outlet />
-      </Box>
-      <Box component="footer" sx={{ py: 3, px: 2, textAlign: 'center', color: 'text.secondary', fontSize: 14 }}>
-        <div>{cfg['institucion.contacto'] && <>Contacto: {cfg['institucion.contacto']} · </>}<Link component={RLink} to="/privacidad">Política de privacidad</Link></div>
-        <div style={{ marginTop: 6 }}>
-          <Link component={RLink} to="/reserva">Mi reserva de rifa</Link> · <Link component={RLink} to="/tienda/pedido">Mi pedido de poleras</Link>
-        </div>
-        <div style={{ marginTop: 6 }}><Link component={RLink} to="/admin" color="inherit" underline="hover" sx={{ fontSize: 12 }}>Acceso directiva</Link></div>
-      </Box>
-    </Box>
-  );
-}
+export { useConfigPublica } from '../lib/configPublica';
+export { default as LayoutPublico } from './LayoutPublico';
 
 const MENU: { a: string; t: string; i: ReactNode; p: string | string[]; g: string }[] = [
   { g: '', a: '/admin', t: 'Inicio', i: <HomeIcon />, p: ['tesoreria.ver', 'reportes.ver', 'pagos.ver', 'rifas.ver'] },

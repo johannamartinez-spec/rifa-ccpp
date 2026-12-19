@@ -55,7 +55,8 @@ test('la tesorera sube fotos para la portada y el público las ve en un carrusel
   await expect(carrusel).toBeVisible();
   await expect(carrusel.getByText('Kermesse 2026')).toBeVisible();
   await expect(carrusel.locator('img')).toHaveCount(2);
-  await carrusel.getByRole('button', { name: 'Foto siguiente' }).click();
+  // en el celular la portada se pasa deslizando o con los puntos (las flechas sólo en computador)
+  await carrusel.getByRole('button', { name: 'Ver foto 2 de 2' }).click();
   await expect(carrusel.getByRole('button', { name: 'Ver foto 2 de 2' })).toHaveAttribute('aria-current', 'true');
 
   // ocultar una foto: el público ve sólo la otra
@@ -64,5 +65,5 @@ test('la tesorera sube fotos para la portada y el público las ve en un carrusel
   await expect(page.getByText('Oculta', { exact: true })).toBeVisible();
   await page.goto('/');
   await expect(carrusel.locator('img')).toHaveCount(1);
-  await expect(carrusel.getByRole('button', { name: 'Foto siguiente' })).toHaveCount(0);
+  await expect(carrusel.getByRole('button', { name: /Ver foto/ })).toHaveCount(0);
 });

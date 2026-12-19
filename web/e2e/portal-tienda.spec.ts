@@ -31,9 +31,16 @@ async function ingresar(page: Page) {
 
 test('portada pública con tres opciones; cualquiera compra poleras y sube el comprobante', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('Comprar rifa')).toBeVisible();
-  await expect(page.getByText('Socios: mis cuotas')).toBeVisible();
-  await page.getByText('Comprar poleras').click();
+  // inicio: quiénes somos (misión, visión, valores), rifas, uniformes, aportes y socios
+  await expect(page.getByRole('heading', { name: 'Nuestro Centro de Padres' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Misión, visión y valores' })).toBeVisible();
+  await expect(page.getByText('Trabajo en equipo')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Rifas solidarias' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Portal de socios/ })).toBeVisible();
+  await page.getByRole('link', { name: /El monto que quieras/ }).click();
+  await expect(page.getByRole('heading', { name: 'Aporta al Centro de Padres' })).toBeVisible();
+  await page.goto('/');
+  await page.getByRole('link', { name: /Poleras piqué y polo/ }).click();
   await expect(page.getByRole('heading', { name: 'Poleras del colegio' })).toBeVisible();
   await expect(page.getByText('Agotada').first()).toBeVisible();
   await page.getByRole('button', { name: 'Agregar Polera web M' }).click();
@@ -79,7 +86,7 @@ test('Tesorería ve lo pendiente en Inicio, aprueba el pedido web y da acceso al
 
 test('el socio entra con RUT y clave, crea su clave e informa un pago con comprobante', async ({ page }) => {
   await page.goto('/');
-  await page.getByText('Socios: mis cuotas').click();
+  await page.getByRole('link', { name: /Portal de socios/ }).click();
   await page.getByLabel('RUT').fill('11.111.111-1');
   await page.getByLabel('Clave').fill('equivocada');
   await page.getByRole('button', { name: 'Ingresar' }).click();

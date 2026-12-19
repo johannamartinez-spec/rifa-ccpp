@@ -28,7 +28,7 @@ export default function Revista() {
  * Visor de la revista. `completa`: en su propia página (guarda la página en la dirección y permite imprimir);
  * si no, va incrustado (por ejemplo al final del inicio) y el PDF se descarga desde /revista.
  */
-export function VisorRevista({ completa = false }: { completa?: boolean }) {
+export function VisorRevista({ completa = false, sinTitulo = false }: { completa?: boolean; sinTitulo?: boolean }) {
   const avisar = useAviso();
   const [params, setParams] = useSearchParams();
   const [paginas, setPaginas] = useState<PaginaRevistaDatos[] | null>(null);
@@ -137,7 +137,7 @@ export function VisorRevista({ completa = false }: { completa?: boolean }) {
       }} />}
 
       <Box className="revista-visor" sx={{ mx: 'auto', maxWidth: 560 }}>
-        <Typography component={completa ? 'h1' : 'h2'} sx={{ fontFamily: '"Archivo Black", system-ui', fontSize: { xs: 22, sm: 28 }, textAlign: 'center', mb: 0.5 }}>Revista CCPP</Typography>
+        {!sinTitulo && <Typography component={completa ? 'h1' : 'h2'} sx={{ fontFamily: '"Archivo Black", system-ui', fontSize: { xs: 22, sm: 28 }, textAlign: 'center', mb: 0.5 }}>Revista CCPP</Typography>}
         <Typography color="text.secondary" textAlign="center" sx={{ mb: 2, fontSize: 14 }}>
           Deslice con el dedo o use las flechas para pasar las páginas
         </Typography>
