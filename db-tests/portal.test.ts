@@ -160,3 +160,27 @@ describe('Tienda pública de poleras', () => {
     expect((await sql('select estado from public.ventas_poleras where codigo = $1', [r.r.codigo]))[0].estado).toBe('anulada');
   });
 });
+
+describe('Pedir acceso sólo con el RUT', () => {
+  it('si el RUT es de un socio, la solicitud llega con su nombre y celular; si no, igual se registra para revisión', async () => {
+    const t = await crearAdmin('tesorera', 'Tesorera Solicitud RUT');
+    const rut = '9.876.543-3';
+    await sql(`delete from public.socios where rut = '9876543-3'`);
+    await como(t, `select public.guardar_socio($1)`, [JSON.stringify({ nombre: 'Socia Por Rut', rut, telefono: '+56988887777', fecha_ingreso: '2024-03-01' })]);
+    await como(anon('10.9.9.1'), `select public.solicitar_acceso_rut($1, null)`, [rut]);
+    const [q] = await sql(`select nombre, telefono, mensaje from public.solicitudes_acceso where rut = '9876543-3' and estado = 'pendiente'`);
+    expect(q).toEqual({ nombre: 'Socia Por Rut', telefono: '+56988887777', mensaje: null });
+
+    await como(anon('10.9.9.2'), `select public.solicitar_acceso_rut('11.222.333-9', '9 1111 2222')`);
+    const [r] = await sql(`select nombre, telefono, mensaje from public.solicitudes_acceso where rut = '11222333-9' and estado = 'pendiente'`);
+    expect(r).toMatchObject({ telefono: '+56911112222', mensaje: 'El RUT no está registrado como socio' });
+
+    // un extraño escribe el RUT de la socia y SU celular: la solicitud conserva el celular registrado y avisa
+    await sql(`update public.solicitudes_acceso set estado = 'descartada' where rut = '9876543-3'`);
+    await como(anon('10.9.9.4'), `select public.solicitar_acceso_rut($1, '9 5555 4444')`, [rut]);
+    const [x] = await sql(`select id, telefono, mensaje from public.solicitudes_acceso where rut = '9876543-3' and estado = 'pendiente'`);
+    expect(x.telefono).toBe('+56988887777');
+    expect(x.mensaje).toMatch(/otro celular: \+56955554444/);
+    await esperaError(como(anon('10.9.9.3'), `select public.solicitar_acceso_rut('123', null)`), 'RUT no es válido');
+  });
+});

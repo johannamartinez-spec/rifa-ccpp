@@ -463,7 +463,7 @@ describe('Lista blanca de privilegios (protección contra exposición accidental
     const rows = await sql(`select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute') order by 1`);
     expect(rows.map((r: any) => r.proname)).toEqual([
-      'calcular_ganadores_sorteo', 'cambiar_clave_socio', 'catalogo_poleras', 'consultar_pedido_polera', 'consultar_reserva', 'es_usuario_admin', 'folio_compra', 'folio_familia', 'ingresar_socio', 'pedir_poleras', 'portal_estado_cuenta', 'reportar_ventas_familia', 'reservar_desde_folio', 'reservar_numeros', 'salir_socio', 'solicitar_acceso_socio', 'sorteo_publico', 'tiene_permiso']);
+      'calcular_ganadores_sorteo', 'cambiar_clave_socio', 'catalogo_poleras', 'consultar_pedido_polera', 'consultar_reserva', 'es_usuario_admin', 'folio_compra', 'folio_familia', 'ingresar_socio', 'pedir_poleras', 'portal_estado_cuenta', 'reportar_ventas_familia', 'reservar_desde_folio', 'reservar_numeros', 'salir_socio', 'solicitar_acceso_rut', 'solicitar_acceso_socio', 'sorteo_publico', 'tiene_permiso']);
   });
   it('anon sólo puede leer tablas públicas y no escribe en ninguna', async () => {
     const rows = await sql(`select c.relname, has_table_privilege('anon', c.oid, 'select') s,

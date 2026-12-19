@@ -49,7 +49,7 @@ describe('Importación del historial', () => {
     expect(p).toEqual({ fecha: '2025-12-31', fecha_estimada: true });
     const [m] = await sql(`select count(*)::int as n, sum(monto)::int as t from public.movimientos where origen = 'cuota' and persona = 'Familia Antigua Uno'`);
     expect(m).toEqual({ n: 3, t: 25000 });
-    const [a] = await sql(`select m.persona, a.nombre from public.movimientos m join public.actividades a on a.id = m.actividad_id where m.origen = 'aporte'`);
+    const [a] = await sql(`select m.persona, a.nombre from public.movimientos m join public.actividades a on a.id = m.actividad_id where m.origen = 'aporte' and m.persona = 'Vecina Aportante'`);
     expect(a).toEqual({ persona: 'Vecina Aportante', nombre: 'Día del estudiante 2025' });
   });
 });

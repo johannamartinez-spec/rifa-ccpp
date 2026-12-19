@@ -5,6 +5,7 @@
  *   tipo=rifa (por defecto) { codigo, telefono, archivo }            -> bucket comprobantes
  *   tipo=socio  { token, monto, fecha, medio, observacion, archivo }  -> tesoreria/portal/…
  *   tipo=polera { codigo, telefono, archivo }                         -> tesoreria/tienda/…
+ *   tipo=aporte { nombre, telefono, monto, fecha, mensaje, archivo }  -> tesoreria/caja/… (aporte por revisar)
  */
 import { CODIGO_RESERVA, MAX_BYTES, normalizarTelefono, sha256Hex, validarComprobante } from '../_shared/archivos.ts';
 import { clienteServicio, cors, ErrorHttp, manejarError, responder } from '../_shared/servidor.ts';
@@ -18,7 +19,7 @@ Deno.serve(async (req) => {
 
     const form = await req.formData();
     const tipo = String(form.get('tipo') ?? 'rifa');
-    if (tipo === 'socio' || tipo === 'polera') return await subirTesoreria(req, form, tipo);
+    if (tipo === 'socio' || tipo === 'polera' || tipo === 'aporte') return await subirTesoreria(req, form, tipo);
     const codigo = String(form.get('codigo') ?? '').trim().toUpperCase();
     const telefono = normalizarTelefono(String(form.get('telefono') ?? ''));
     const archivo = form.get('archivo');
@@ -66,7 +67,7 @@ Deno.serve(async (req) => {
 });
 
 /** Comprobantes de socios (portal) y de pedidos de poleras (tienda). */
-async function subirTesoreria(req: Request, form: FormData, tipo: 'socio' | 'polera'): Promise<Response> {
+async function subirTesoreria(req: Request, form: FormData, tipo: 'socio' | 'polera' | 'aporte'): Promise<Response> {
   const archivo = form.get('archivo');
   if (!(archivo instanceof File)) throw new ErrorHttp(400, 'Debe adjuntar el comprobante.');
   const bytes = new Uint8Array(await archivo.arrayBuffer());
@@ -78,6 +79,11 @@ async function subirTesoreria(req: Request, form: FormData, tipo: 'socio' | 'pol
   if (tipo === 'socio') {
     const token = String(form.get('token') ?? '');
     if (!/^[0-9a-f]{64}$/.test(token)) throw new ErrorHttp(401, 'Su sesión venció. Vuelva a ingresar.');
+  } else if (tipo === 'aporte') {
+    const monto = Number(form.get('monto') ?? 0);
+    if (String(form.get('nombre') ?? '').trim().length < 3) throw new ErrorHttp(400, 'Escriba su nombre.');
+    if (!normalizarTelefono(String(form.get('telefono') ?? ''))) throw new ErrorHttp(400, 'Escriba un celular válido.');
+    if (!Number.isInteger(monto) || monto <= 0 || monto > 10_000_000) throw new ErrorHttp(400, 'Escriba el monto aportado.');
   } else {
     const codigo = String(form.get('codigo') ?? '').trim().toUpperCase();
     if (!/^POL-[A-Z0-9]{6}$/.test(codigo) || !normalizarTelefono(String(form.get('telefono') ?? ''))) {
@@ -87,11 +93,17 @@ async function subirTesoreria(req: Request, form: FormData, tipo: 'socio' | 'pol
 
   const anio = new Date().getUTCFullYear();
   const ext = v.extension === 'jpeg' ? 'jpg' : v.extension;
-  const ruta = `${tipo === 'socio' ? 'portal' : 'tienda'}/${anio}/${crypto.randomUUID()}.${ext}`;
+  const ruta = `${tipo === 'socio' ? 'portal' : tipo === 'aporte' ? 'caja' : 'tienda'}/${anio}/${crypto.randomUUID()}.${ext}`;
   const { error: e1 } = await sb.storage.from('tesoreria').upload(ruta, bytes, { contentType: v.mime, upsert: false, cacheControl: 'private, max-age=0' });
   if (e1) throw new Error(`Storage: ${e1.message}`);
 
-  const { data, error } = tipo === 'socio'
+  const { data, error } = tipo === 'aporte'
+    ? await sb.rpc('informar_aporte', {
+      p_nombre: String(form.get('nombre') ?? ''), p_telefono: normalizarTelefono(String(form.get('telefono') ?? '')),
+      p_monto: Number(form.get('monto')), p_fecha: String(form.get('fecha') ?? '') || new Date().toISOString().slice(0, 10),
+      p_mensaje: String(form.get('mensaje') ?? ''), p_path: ruta,
+    })
+    : tipo === 'socio'
     ? await sb.rpc('informar_pago_socio', {
       p_token: String(form.get('token')), p_monto: Number(form.get('monto') ?? 0), p_fecha: String(form.get('fecha') ?? ''),
       p_medio: String(form.get('medio') ?? 'transferencia'), p_observacion: String(form.get('observacion') ?? ''), p_path: ruta,
