@@ -12,6 +12,7 @@ import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import CheckroomIcon from '@mui/icons-material/Checkroom';
 import AutoStoriesIcon from '@mui/icons-material/AutoStories';
+import CollectionsIcon from '@mui/icons-material/Collections';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import Diversity3Icon from '@mui/icons-material/Diversity3';
 import InsightsIcon from '@mui/icons-material/Insights';
@@ -54,6 +55,7 @@ const MENU: { a: string; t: string; i: ReactNode; p: string | string[]; g: strin
   { g: 'Administración', a: '/admin/usuarios', t: 'Usuarios y roles', i: <GroupIcon />, p: 'usuarios.gestionar' },
   { g: 'Administración', a: '/admin/auditoria', t: 'Bitácora', i: <HistoryIcon />, p: 'auditoria.ver' },
   { g: 'Administración', a: '/admin/portada', t: 'Fotos de la portada', i: <PhotoLibraryIcon />, p: 'configuracion.gestionar' },
+  { g: 'Administración', a: '/admin/galeria', t: 'Galería de fotos', i: <CollectionsIcon />, p: 'configuracion.gestionar' },
   { g: 'Administración', a: '/admin/revista', t: 'Revista', i: <AutoStoriesIcon />, p: 'configuracion.gestionar' },
   { g: 'Administración', a: '/admin/configuracion', t: 'Configuración', i: <SettingsIcon />, p: 'configuracion.gestionar' },
 ];

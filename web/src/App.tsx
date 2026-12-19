@@ -46,6 +46,8 @@ const FotosPortada = lazy(() => import('./pages/admin/FotosPortada'));
 const RevistaAdmin = lazy(() => import('./pages/admin/RevistaAdmin'));
 const Revista = lazy(() => import('./pages/publico/Revista'));
 const Aportar = lazy(() => import('./pages/publico/Aportar'));
+const Galeria = lazy(() => import('./pages/publico/Galeria'));
+const GaleriaAdmin = lazy(() => import('./pages/admin/GaleriaAdmin'));
 
 export default function App() {
   if (configuracionFaltante) {
@@ -72,6 +74,8 @@ export default function App() {
           <Route path="tienda" element={<TiendaPoleras />} />
           <Route path="revista" element={<Revista />} />
           <Route path="aportar" element={<Aportar />} />
+          <Route path="galeria" element={<Galeria />} />
+          <Route path="galeria/:id" element={<Galeria />} />
           <Route path="tienda/pedido" element={<ConsultarPedido />} />
           <Route path="familia/:token" element={<FolioFamilia />} />
         </Route>
@@ -104,6 +108,8 @@ export default function App() {
           <Route path="configuracion" element={<Permiso p="configuracion.gestionar"><Configuracion /></Permiso>} />
           <Route path="portada" element={<Permiso p="configuracion.gestionar"><FotosPortada /></Permiso>} />
           <Route path="revista" element={<Permiso p="configuracion.gestionar"><RevistaAdmin /></Permiso>} />
+          <Route path="galeria" element={<Permiso p="configuracion.gestionar"><GaleriaAdmin /></Permiso>} />
+          <Route path="galeria/:id" element={<Permiso p="configuracion.gestionar"><GaleriaAdmin /></Permiso>} />
         </Route>
         <Route path="*" element={<LayoutPublico />}>
           <Route path="*" element={<Container sx={{ py: 6 }}><Alert severity="info">Página no encontrada.</Alert></Container>} />

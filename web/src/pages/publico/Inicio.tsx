@@ -19,6 +19,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Carrusel from '../../components/Carrusel';
 import { VisorRevista } from './Revista';
+import { GaleriaInicio } from './Galeria';
 import { Cargando, ErrorCaja } from '../../components/comunes';
 import { mensajeError } from '../../lib/errores';
 import { ESTADO_RIFA } from '../../lib/estados';
@@ -141,6 +142,12 @@ export default function Inicio() {
           <VisorRevista sinTitulo />
         </Container>
       </Box>
+
+      {/* Galería de fotos: últimos álbumes */}
+      <GaleriaInicio encabezado={<>
+        <Etiqueta centrada>En imágenes</Etiqueta>
+        <Typography component="h2" textAlign="center" sx={{ fontFamily: TITULAR, fontSize: { xs: 26, md: 34 }, mb: 3 }}>Galería de fotos</Typography>
+      </>} />
 
       {/* 6. Rifas solidarias */}
       <Box component="section" id="rifas" aria-labelledby="rifas-titulo" sx={{ bgcolor: '#FBE3E5', py: { xs: 5, md: 7 }, scrollMarginTop: 90 }}>

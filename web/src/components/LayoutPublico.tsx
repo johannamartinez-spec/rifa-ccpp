@@ -17,7 +17,7 @@ export const esTelefono = (t: string) => /^[+\d\s().-]{7,}$/.test(t.trim());
 
 const AMARILLO = '#F0C419';
 const NAV: [string, string][] = [
-  ['/#quienes-somos', 'Quiénes somos'], ['/#revista', 'Actividades'], ['/#rifas', 'Rifas'], ['/tienda', 'Uniformes'], ['/#contacto', 'Contacto'],
+  ['/#quienes-somos', 'Quiénes somos'], ['/#revista', 'Actividades'], ['/galeria', 'Galería'], ['/#rifas', 'Rifas'], ['/tienda', 'Uniformes'], ['/#contacto', 'Contacto'],
 ];
 
 /** Al entrar con "#seccion" (por ejemplo /#rifas) se baja hasta esa sección cuando ya está dibujada. */
