@@ -6,7 +6,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableRow, TextField, ToggleButton, ToggleButtonGroup, Typography, useMediaQuery, useTheme,
 } from '@mui/material';
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Cargando, Confirmar, ErrorCaja, useAviso } from '../../../components/comunes';
 import { useAuth } from '../../../lib/auth';
 import { mensajeError } from '../../../lib/errores';
@@ -48,6 +48,8 @@ export default function FichaSocio() {
   const [acceso, setAcceso] = useState<{ tiene: boolean; debe_cambiar: boolean; ultimo_ingreso: string | null; bloqueado: boolean } | null>(null);
   const [claveNueva, setClaveNueva] = useState<{ rut: string; clave: string } | null>(null);
   const [quitarAcceso, setQuitarAcceso] = useState(false);
+  const [aportante, setAportante] = useState(false);
+  const nav = useNavigate();
 
   const cargar = useCallback(async () => {
     setError(null);
@@ -97,6 +99,7 @@ export default function FichaSocio() {
         <Stack direction="row" gap={1} sx={{ mt: 2 }} flexWrap="wrap">
           {puede && <Button variant="contained" onClick={() => setPagar(true)}>Registrar pago</Button>}
           {puede && <Button variant="outlined" onClick={() => setEditar(true)}>Editar datos</Button>}
+          {puede && <Button color="warning" onClick={() => setAportante(true)}>No es socio: pasar a aportes</Button>}
           {!c.al_dia && s.estado === 'activo' && (
             <Button variant="outlined" color="success" startIcon={<WhatsAppIcon />} href={enlaceWhatsApp(s.telefono, recordatorio)} target="_blank" rel="noopener">Recordar deuda</Button>
           )}
@@ -228,6 +231,19 @@ export default function FichaSocio() {
           </DialogActions>
         </Dialog>
       )}
+      <Confirmar abierto={aportante} titulo="Pasar a aportes" peligro pedirMotivo="Motivo (queda en la bitácora)" minMotivo={5} textoConfirmar="Pasar a aportes"
+        mensaje={<>
+          <b>{s.nombre}</b> dejará de estar en la lista de socios. {c.pagos.filter((p) => p.estado === 'aprobado').length > 0
+            ? <>Sus pagos ({clp(c.pagos.filter((p) => p.estado === 'aprobado').reduce((a, p) => a + p.monto, 0))}) quedarán como <b>aportes</b> en el libro de caja, con la misma fecha y N° de recibo. El total de la caja no cambia.</>
+            : <>No tiene pagos registrados.</>}
+        </>}
+        onCancelar={() => setAportante(false)}
+        onConfirmar={async (m) => {
+          const r = await rpc<{ nombre: string; aportes: number }>('convertir_socio_en_aportante', { p_socio_id: s.id, p_motivo: m });
+          setAportante(false);
+          avisar(`${r.nombre} ahora figura en Aportes (${r.aportes} aporte${r.aportes === 1 ? '' : 's'})`);
+          nav('/admin/socios?ver=aportes');
+        }} />
       <Confirmar abierto={quitarAcceso} titulo="Quitar acceso al portal" peligro mensaje="El socio no podrá entrar al portal hasta que le dé acceso de nuevo."
         onCancelar={() => setQuitarAcceso(false)}
         onConfirmar={async () => { await rpc('quitar_acceso_socio', { p_socio_id: s.id }); setQuitarAcceso(false); await cargar(); }} />

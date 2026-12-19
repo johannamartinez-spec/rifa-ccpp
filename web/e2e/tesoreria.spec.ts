@@ -185,3 +185,25 @@ test('resumen de tesorería con cuotas y saldo por actividad', async ({ page }) 
   await page.getByRole('button', { name: 'Excel' }).click();
   expect((await descarga).suggestedFilename()).toMatch(/^TESORERIA_2019-01-01_\d{4}-\d{2}-\d{2}\.xlsx$/);
 });
+
+test('pasar a aportes a alguien que no es socio: sus pagos quedan como aportes con el mismo recibo', async ({ page }) => {
+  const [s] = await q(`insert into socios (numero, nombre, fecha_ingreso) values ((select coalesce(max(numero), 0) + 1 from socios), 'Masnia Aportante', '2026-01-10') returning id`);
+  await ingresar(page);
+  await page.goto(`/admin/socios/${s.id}`);
+  await page.getByRole('button', { name: 'Registrar pago' }).click();
+  const dlg = page.getByRole('dialog');
+  const folio = await dlg.getByLabel(/N° recibo/).inputValue();
+  await dlg.getByLabel(/^Monto/).fill('10000');
+  await dlg.getByRole('button', { name: /^Registrar/ }).click();
+  await expect(page.getByText('Pago registrado')).toBeVisible();
+  await page.getByRole('button', { name: 'Listo' }).click();
+
+  await page.getByRole('button', { name: 'No es socio: pasar a aportes' }).click();
+  await page.getByLabel('Motivo (queda en la bitácora)').fill('Es aportante, no socia');
+  await page.getByRole('button', { name: 'Pasar a aportes' }).click();
+  await expect(page.getByText('Masnia Aportante ahora figura en Aportes (1 aporte)')).toBeVisible();
+  await expect(page.locator('.MuiCard-root').filter({ hasText: 'Masnia Aportante' }).first()).toBeVisible();
+  const [m] = await q(`select origen, folio_recibo from movimientos where persona = 'Masnia Aportante'`);
+  expect(m).toMatchObject({ origen: 'aporte', folio_recibo: Number(folio) });
+  expect((await q(`select id from socios where id = $1`, [s.id])).length).toBe(0);
+});
