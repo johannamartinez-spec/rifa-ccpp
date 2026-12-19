@@ -18,7 +18,7 @@ import { supabase } from '../../lib/supabase';
 import { prepararArchivo } from '../../lib/tesoreria';
 import type { Album } from '../publico/Galeria';
 
-interface Foto { id: string; path: string }
+interface Foto { id: string; path: string; titulo: string | null; leyenda: string | null }
 type Datos = { id?: string; titulo: string; fecha: string; descripcion: string; activa: boolean };
 
 /** Panel → Galería: álbumes de fotos por actividad. */
@@ -119,11 +119,12 @@ function EditarAlbum({ id }: { id: string }) {
   const [editar, setEditar] = useState(false);
   const [borrarFoto, setBorrarFoto] = useState<Foto | null>(null);
   const [borrarAlbum, setBorrarAlbum] = useState(false);
+  const [textos, setTextos] = useState<Foto | null>(null);
 
   const cargar = useCallback(async () => {
     const [a, f] = await Promise.all([
       supabase.from('galeria_albumes').select('id, titulo, fecha, descripcion, portada_path, activa').eq('id', id).maybeSingle(),
-      supabase.from('galeria_fotos').select('id, path').eq('album_id', id).order('orden').order('created_at'),
+      supabase.from('galeria_fotos').select('id, path, titulo, leyenda').eq('album_id', id).order('orden').order('created_at'),
     ]);
     if (a.error || f.error) { setError(mensajeError(a.error ?? f.error)); return; }
     setAlbum(a.data as Album | null); setFotos((f.data ?? []) as Foto[]);
@@ -199,7 +200,7 @@ function EditarAlbum({ id }: { id: string }) {
         Agregar fotos
         <input hidden type="file" accept="image/*" multiple onChange={(e) => { void subir(e.target.files); e.target.value = ''; }} />
       </Button>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Puede elegir muchas a la vez. Se achican solas antes de subirse.</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Puede elegir muchas a la vez. Se achican solas antes de subirse. Toque una foto para escribir su título y leyenda.</Typography>
       {subiendo && (
         <Box sx={{ mb: 2 }}>
           <Typography variant="body2">Subiendo {subiendo.hecho} de {subiendo.total}…</Typography>
@@ -212,7 +213,12 @@ function EditarAlbum({ id }: { id: string }) {
           const esPortada = album.portada_path === f.path;
           return (
             <Box key={f.id} sx={{ position: 'relative', aspectRatio: '1', borderRadius: 1.5, overflow: 'hidden', outline: esPortada ? '3px solid' : 'none', outlineColor: 'warning.main' }}>
-              <Box component="img" src={urlPublica(f.path)} alt={`Foto ${k + 1}`} loading="lazy" sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              <Box component="button" onClick={() => setTextos(f)} aria-label={`Escribir título y leyenda de la foto ${k + 1}`} sx={{ p: 0, border: 0, width: '100%', height: '100%', cursor: 'pointer', display: 'block' }}>
+                <Box component="img" src={urlPublica(f.path)} alt={`Foto ${k + 1}`} loading="lazy" sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+              </Box>
+              <Box sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, px: 0.75, py: 0.5, bgcolor: f.titulo ? 'rgba(0,0,0,.6)' : 'rgba(176,0,32,.75)', color: '#fff', fontSize: 12, fontWeight: 700, pointerEvents: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {f.titulo || 'Sin título · toque para escribir'}
+              </Box>
               <Stack direction="row" sx={{ position: 'absolute', top: 4, right: 4, gap: 0.5 }}>
                 <Tooltip title={esPortada ? 'Es la portada' : 'Usar como portada'}>
                   <IconButton size="small" aria-label={`Usar foto ${k + 1} como portada`} onClick={async () => { await portada(f.path); await cargar(); }}
@@ -232,10 +238,55 @@ function EditarAlbum({ id }: { id: string }) {
         <DialogoAlbum inicial={{ id, titulo: album.titulo, fecha: album.fecha ?? '', descripcion: album.descripcion ?? '', activa: album.activa }}
           onCerrar={() => setEditar(false)} onGuardado={async () => { setEditar(false); avisar('Álbum guardado'); await cargar(); }} />
       )}
+      {textos && (
+        <DialogoTextos foto={textos} numero={fotos.findIndex((f) => f.id === textos.id) + 1} total={fotos.length}
+          onCerrar={() => setTextos(null)}
+          onGuardado={async (siguiente) => {
+            await cargar();
+            const k = fotos.findIndex((f) => f.id === textos.id);
+            setTextos(siguiente && k + 1 < fotos.length ? fotos[k + 1] : null);
+          }} />
+      )}
       <Confirmar abierto={!!borrarFoto} titulo="Eliminar foto" mensaje="La foto se borra de la galería." textoConfirmar="Eliminar" peligro
         onCancelar={() => setBorrarFoto(null)} onConfirmar={eliminarFoto} />
       <Confirmar abierto={borrarAlbum} titulo="Eliminar álbum" mensaje={`Se borra "${album.titulo}" con sus ${fotos.length} fotos. Si sólo quiere esconderlo, use "Editar datos" y desmarque "Visible".`}
         textoConfirmar="Eliminar álbum" peligro onCancelar={() => setBorrarAlbum(false)} onConfirmar={eliminarAlbum} />
     </>
+  );
+}
+
+/** Título y leyenda de una foto, con "Guardar y seguir" para avanzar a la próxima. */
+function DialogoTextos({ foto, numero, total, onCerrar, onGuardado }: { foto: Foto; numero: number; total: number; onCerrar: () => void; onGuardado: (siguiente: boolean) => Promise<void> }) {
+  const [titulo, setTitulo] = useState(foto.titulo ?? '');
+  const [leyenda, setLeyenda] = useState(foto.leyenda ?? '');
+  const [g, setG] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => { setTitulo(foto.titulo ?? ''); setLeyenda(foto.leyenda ?? ''); setError(null); }, [foto]);
+  const guardar = async (siguiente: boolean) => {
+    setG(true); setError(null);
+    const { error: e } = await supabase.from('galeria_fotos').update({ titulo: titulo.trim() || null, leyenda: leyenda.trim() || null }).eq('id', foto.id);
+    setG(false);
+    if (e) { setError(mensajeError(e)); return; }
+    await onGuardado(siguiente);
+  };
+  return (
+    <Dialog open onClose={g ? undefined : onCerrar} fullWidth maxWidth="sm">
+      <DialogTitle>Foto {numero} de {total}</DialogTitle>
+      <DialogContent>
+        <Box component="img" src={urlPublica(foto.path)} alt="" sx={{ width: '100%', maxHeight: 280, objectFit: 'contain', bgcolor: 'grey.100', borderRadius: 1, mb: 2 }} />
+        <Stack gap={2}>
+          <TextField label="Título" value={titulo} onChange={(e) => setTitulo(e.target.value)} inputProps={{ maxLength: 80 }} autoFocus placeholder="Ej: Juegos en el patio"
+            helperText={`${titulo.length}/80`} />
+          <TextField label="Leyenda" value={leyenda} onChange={(e) => setLeyenda(e.target.value)} inputProps={{ maxLength: 300 }} multiline minRows={2}
+            placeholder="Ej: Los cursos de básica compitiendo en la tarde de juegos." helperText={`${leyenda.length}/300 · Recuerde no poner nombres de estudiantes`} />
+          {error && <Alert severity="error">{error}</Alert>}
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onCerrar} disabled={g}>Cancelar</Button>
+        <Button onClick={() => void guardar(false)} disabled={g}>Guardar</Button>
+        {numero < total && <Button variant="contained" onClick={() => void guardar(true)} disabled={g}>Guardar y seguir</Button>}
+      </DialogActions>
+    </Dialog>
   );
 }

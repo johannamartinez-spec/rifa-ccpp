@@ -44,14 +44,26 @@ test('la tesorera arma un álbum y el público lo recorre a pantalla completa', 
   await expect(page.getByRole('img', { name: /^Foto \d$/ })).toHaveCount(3);
   await page.getByRole('button', { name: 'Usar foto 2 como portada' }).click();
 
+  // título y leyenda de cada foto, avanzando con "Guardar y seguir"
+  await page.getByRole('button', { name: 'Escribir título y leyenda de la foto 1' }).click();
+  await page.getByRole('dialog').getByLabel('Título').fill('Juegos en el patio');
+  await page.getByRole('dialog').getByLabel('Leyenda').fill('Los cursos de básica compitiendo en la tarde de juegos.');
+  await page.getByRole('button', { name: 'Guardar y seguir' }).click();
+  await expect(page.getByRole('dialog').getByText('Foto 2 de 3')).toBeVisible();
+  await page.getByRole('dialog').getByLabel('Título').fill('Stand de comida');
+  await page.getByRole('dialog').getByRole('button', { name: 'Guardar', exact: true }).click();
+  await expect(page.getByText('Juegos en el patio')).toBeVisible();
+
   // el público: inicio → galería → álbum → visor
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Galería de fotos' })).toBeVisible();
   await page.getByRole('link', { name: 'Ver toda la galería' }).click();
   await page.getByRole('link', { name: /Kermesse 2026/ }).click();
   await expect(page.getByText('3 fotos')).toBeVisible();
-  await page.getByRole('button', { name: 'Ver foto 1 de 3' }).click();
+  await expect(page.getByText('Juegos en el patio')).toBeVisible();
+  await page.getByRole('button', { name: /^Ver foto 1 de 3/ }).click();
   await expect(page.getByText('1 / 3')).toBeVisible();
+  await expect(page.getByRole('dialog').getByText('Los cursos de básica compitiendo en la tarde de juegos.')).toBeVisible();
   await page.getByRole('button', { name: 'Foto siguiente' }).click();
   await expect(page.getByText('2 / 3')).toBeVisible();
   await page.getByRole('button', { name: 'Cerrar' }).click();

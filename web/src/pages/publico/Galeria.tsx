@@ -12,7 +12,7 @@ import { fecha, urlPublica } from '../../lib/formato';
 import { supabase } from '../../lib/supabase';
 
 export interface Album { id: string; titulo: string; fecha: string | null; descripcion: string | null; portada_path: string | null; activa: boolean; fotos?: { count: number }[] }
-interface Foto { id: string; path: string }
+interface Foto { id: string; path: string; titulo: string | null; leyenda: string | null }
 
 const TITULAR = '"Archivo Black", system-ui, sans-serif';
 
@@ -85,7 +85,7 @@ function VerAlbum({ id }: { id: string }) {
     setError(null);
     const [a, f] = await Promise.all([
       supabase.from('galeria_albumes').select('id, titulo, fecha, descripcion, portada_path, activa').eq('id', id).maybeSingle(),
-      supabase.from('galeria_fotos').select('id, path').eq('album_id', id).order('orden').order('created_at'),
+      supabase.from('galeria_fotos').select('id, path, titulo, leyenda').eq('album_id', id).order('orden').order('created_at'),
     ]);
     if (a.error || f.error) { setError(mensajeError(a.error ?? f.error)); return; }
     if (!a.data) { setError('Este álbum no existe o ya no está publicado.'); return; }
@@ -117,9 +117,15 @@ function VerAlbum({ id }: { id: string }) {
           {/* mosaico: columnas que respetan la forma de cada foto */}
           <Box sx={{ columnCount: { xs: 2, sm: 3, md: 4 }, columnGap: '8px' }}>
             {fotos?.map((f, k) => (
-              <Box key={f.id} component="button" onClick={() => setAbierta(k)} aria-label={`Ver foto ${k + 1} de ${n}`}
-                sx={{ display: 'block', width: '100%', p: 0, mb: '8px', border: 0, cursor: 'zoom-in', breakInside: 'avoid', borderRadius: 1.5, overflow: 'hidden', bgcolor: 'grey.200' }}>
-                <Box component="img" src={urlPublica(f.path)} alt="" loading="lazy" sx={{ display: 'block', width: '100%', height: 'auto' }} />
+              <Box key={f.id} component="button" onClick={() => setAbierta(k)} aria-label={`Ver foto ${k + 1} de ${n}${f.titulo ? `: ${f.titulo}` : ''}`}
+                sx={{ display: 'block', width: '100%', p: 0, mb: '10px', border: 0, cursor: 'zoom-in', breakInside: 'avoid', borderRadius: 1.5, overflow: 'hidden', bgcolor: '#fff', textAlign: 'left', boxShadow: '0 1px 3px rgba(0,0,0,.12)' }}>
+                <Box component="img" src={urlPublica(f.path)} alt={f.titulo ?? ''} loading="lazy" sx={{ display: 'block', width: '100%', height: 'auto', bgcolor: 'grey.200' }} />
+                {(f.titulo || f.leyenda) && (
+                  <Box sx={{ px: 1, py: 0.75 }}>
+                    {f.titulo && <Typography sx={{ fontWeight: 800, fontSize: 14, lineHeight: 1.25 }}>{f.titulo}</Typography>}
+                    {f.leyenda && <Typography variant="body2" color="text.secondary" sx={{ fontSize: 13, lineHeight: 1.35, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{f.leyenda}</Typography>}
+                  </Box>
+                )}
               </Box>
             ))}
           </Box>
@@ -139,6 +145,12 @@ function VerAlbum({ id }: { id: string }) {
             <Box component="img" key={fotos[abierta].id} src={urlPublica(fotos[abierta].path)} alt={`Foto ${abierta + 1} de ${n}`}
               sx={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', userSelect: 'none' }} draggable={false} />
             <Typography sx={{ position: 'absolute', top: 14, left: 16, color: '#fff', fontWeight: 700 }}>{abierta + 1} / {n}</Typography>
+            {(fotos[abierta].titulo || fotos[abierta].leyenda) && (
+              <Box sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, px: { xs: 2, md: 10 }, pt: 4, pb: 3, color: '#fff', background: 'linear-gradient(transparent, rgba(0,0,0,.85))' }}>
+                {fotos[abierta].titulo && <Typography sx={{ fontWeight: 800, fontSize: { xs: 18, md: 22 } }}>{fotos[abierta].titulo}</Typography>}
+                {fotos[abierta].leyenda && <Typography sx={{ opacity: 0.9, maxWidth: 820 }}>{fotos[abierta].leyenda}</Typography>}
+              </Box>
+            )}
             <IconButton aria-label="Cerrar" onClick={() => setAbierta(null)} sx={{ position: 'absolute', top: 8, right: 8, color: '#fff', bgcolor: 'rgba(255,255,255,.15)' }}><CloseIcon /></IconButton>
             {n > 1 && (
               <>
