@@ -33,8 +33,7 @@ export default function Privacidad() {
       </Typography>
       <H>Sus derechos</H>
       <Typography>
-        Puede solicitar acceso, rectificación, supresión, oposición o portabilidad de sus datos escribiendo al contacto indicado. Responderemos dentro de los
-        plazos legales. Si la supresión no afecta una reserva en curso o un premio pendiente, anonimizaremos sus datos.
+        Puede solicitar acceso, rectificación, supresión, oposición o portabilidad de sus datos escribiendo al contacto indicado. Responderemos dentro de 7 dias. Si la supresión no afecta una reserva en curso o un premio pendiente, anonimizaremos sus datos.
       </Typography>
       <H>Seguridad</H>
       <Typography>Conexiones cifradas (HTTPS), control de acceso por roles, segundo factor de autenticación para administradores y registro de auditoría.</Typography>
