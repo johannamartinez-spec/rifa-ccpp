@@ -14,6 +14,7 @@ const TEXTOS: { clave: string; etiqueta: string; ayuda?: string }[] = [
   { clave: 'portada.vision', etiqueta: 'Inicio: Visión' },
   { clave: 'portada.valores', etiqueta: 'Inicio: Valores', ayuda: 'Uno por línea' },
   { clave: 'aportes.info_pago', etiqueta: 'Aportes voluntarios: datos para transferir', ayuda: 'Banco, tipo y N° de cuenta, RUT, nombre, correo. Se muestran en la página Aportar' },
+  { clave: 'aportes.link_pago', etiqueta: 'Aportes: enlace de pago en línea (opcional)', ayuda: 'Si crean un link de pago en Mercado Pago, Flow, Khipu o Webpay.cl, péguelo aquí (https://…). Vacío = no se muestra' },
   { clave: 'institucion.whatsapp', etiqueta: 'WhatsApp de Tesorería', ayuda: 'Con código de país, sin + ni espacios. Ej: 56912345678. Para que envíen comprobantes de aportes' },
   { clave: 'institucion.instagram', etiqueta: 'Instagram del Centro de Padres (sin @)', ayuda: 'Ej: ccpp_el_sol. Vacío = no se muestra' },
   { clave: 'institucion.horario', etiqueta: 'Horario de atención', ayuda: 'Ej: Viernes 14:30 horas en el colegio. Vacío = no se muestra' },

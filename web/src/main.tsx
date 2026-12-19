@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { ProveedorAvisos } from './components/comunes';
+import ErrorPantalla from './components/ErrorPantalla';
 import { ProveedorAuth } from './lib/auth';
 import { tema } from './theme';
 import { cargarUrlBase } from './lib/urlPublica';
@@ -23,7 +24,7 @@ createRoot(document.getElementById('root')!).render(
       <BrowserRouter>
         <ProveedorAuth>
           <ProveedorAvisos>
-            <App />
+            <ErrorPantalla><App /></ErrorPantalla>
           </ProveedorAvisos>
         </ProveedorAuth>
       </BrowserRouter>
