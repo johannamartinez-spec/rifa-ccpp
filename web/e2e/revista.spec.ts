@@ -49,7 +49,7 @@ test('el público hojea la revista desde la portada del sitio', async ({ page })
   // enlace directo a una página
   await page.goto('/revista?p=9');
   await expect(revista(page)).toContainText('Hazte socio');
-  await expect(revista(page).getByRole('link', { name: 'Quiero ser socio' })).toBeVisible();
+  await expect(revista(page).getByRole('link', { name: 'Acceso socios' })).toBeVisible();
 });
 
 test('la tesorera agrega fotos a una página, crea otra y oculta una', async ({ page }) => {

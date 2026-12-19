@@ -99,7 +99,7 @@ export default function Inicio() {
           <Box>
             <Typography sx={{ fontSize: { xs: 16, md: 18 }, lineHeight: 1.7, color: 'text.secondary', whiteSpace: 'pre-line' }}>{cfg['portada.bienvenida']}</Typography>
             <Stack direction="row" gap={1.5} flexWrap="wrap" sx={{ mt: 2.5 }}>
-              <Button component={Link} to="/socios/solicitar" variant="contained" sx={{ fontWeight: 800 }}>Quiero ser socio</Button>
+              <Button component={Link} to="/socios" variant="contained" sx={{ fontWeight: 800 }}>Acceso socios</Button>
               <Button href="#revista" variant="outlined" sx={{ fontWeight: 800 }}>Ver lo que hemos hecho</Button>
             </Stack>
           </Box>

@@ -182,10 +182,10 @@ export default function PaginaRevista({ p, numero, total, enlaces = true, aspect
           <Box sx={{ ...estiloTexto, fontSize: tamTexto(p.texto, '3.25cqw'), flex: 1, minHeight: 0, overflow: 'auto' }}>{p.texto && <Texto texto={p.texto} />}</Box>
           {p.destacado && <Box sx={{ fontFamily: TITULAR, fontSize: '4.6cqw', my: '2.5cqw' }}>{p.destacado}</Box>}
           {enlaces && (
-            <Box component={Link} to="/socios/solicitar" className="no-imprimir"
+            <Box component={Link} to="/socios" className="no-imprimir"
               sx={{ alignSelf: 'flex-start', bgcolor: TINTA, color: '#fff', textDecoration: 'none', fontWeight: 800, fontSize: '3.6cqw', px: '5cqw', py: '2.2cqw', borderRadius: '10cqw' }}
               onClick={(e) => e.stopPropagation()}>
-              Quiero ser socio
+              Acceso socios
             </Box>
           )}
           <Box sx={{ fontFamily: MANUSCRITA, fontSize: '5.2cqw', textAlign: 'right', mt: '2cqw' }}>“El sol lo hacemos todas y todos”</Box>
