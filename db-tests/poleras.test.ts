@@ -127,3 +127,15 @@ describe('Pagos de rifas en el libro de caja', () => {
     expect((await q())[0].anulado).toBe(true);
   });
 });
+
+describe('Tienda en mantención', () => {
+  it('cerrada no acepta pedidos nuevos; abierta sí', async () => {
+    await sql(`update public.configuraciones set valor = 'false' where clave = 'poleras.tienda_abierta'`);
+    try {
+      await esperaError(como(anon('10.7.7.1'), `select public.pedir_poleras('[]'::jsonb, 'Ana Pérez', '+56912340000', null)`), 'mantención');
+    } finally {
+      await sql(`update public.configuraciones set valor = 'true' where clave = 'poleras.tienda_abierta'`);
+    }
+    await esperaError(como(anon('10.7.7.2'), `select public.pedir_poleras('[]'::jsonb, 'Ana Pérez', '+56912340000', null)`), /^(?!.*mantención)/);
+  });
+});
