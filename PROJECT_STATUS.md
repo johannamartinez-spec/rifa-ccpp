@@ -160,3 +160,4 @@
 - Panel → Administración → Galería de fotos: crear/editar/ocultar/eliminar álbum, subir muchas fotos (se achican a 1600 px, barra de progreso), elegir portada (la primera subida queda por defecto), borrar fotos.
 - Pruebas: DB 119/119, E2E 31/31.
 - Socio → aportante (0031): botón "No es socio: pasar a aportes" en la ficha; convertir_socio_en_aportante(socio, motivo) convierte cada pago en aporte del libro de caja (misma fecha, monto y N° de recibo; la caja no cambia), borra sus pagos/imputaciones/condonaciones y el socio (excepción controlada al "sin borrado" vía app.convirtiendo_socio) y deja todo en la bitácora. DB 120/120, E2E 32/32.
+- Galería (0032): cada foto tiene título (80) y leyenda (300). Panel: tocar la foto abre "Foto N de M" con título/leyenda y "Guardar y seguir"; las fotos sin título se marcan en rojo. Público: título y leyenda bajo cada foto del mosaico y sobre la foto a pantalla completa. DB 120/120, E2E 32/32.

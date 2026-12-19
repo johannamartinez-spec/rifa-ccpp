@@ -29,5 +29,10 @@ describe('Galería', () => {
     await esperaError(como(presidenta, `insert into public.galeria_albumes (titulo) values ('x y')`), /row-level/);
     const [a] = await como(tesorera, `insert into public.galeria_albumes (titulo) values ('Prueba ruta') returning id`);
     await esperaError(como(tesorera, `insert into public.galeria_fotos (album_id, path) values ($1, 'comprobantes/a.jpg')`, [a.id]), /check/);
+    // cada foto puede llevar título y leyenda, que el público ve
+    const [f] = await como(tesorera, `insert into public.galeria_fotos (album_id, path, titulo, leyenda) values ($1, $2, 'Juegos', 'Los cursos compitiendo en la tarde') returning id`, [a.id, `galeria/${randomUUID()}.jpg`]);
+    const [v] = await como(anon(), 'select titulo, leyenda from public.galeria_fotos where id = $1', [f.id]);
+    expect(v).toEqual({ titulo: 'Juegos', leyenda: 'Los cursos compitiendo en la tarde' });
+    await esperaError(como(tesorera, `update public.galeria_fotos set leyenda = repeat('x', 301) where id = $1`, [f.id]), /check/);
   });
 });
