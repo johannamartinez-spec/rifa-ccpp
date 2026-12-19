@@ -82,3 +82,18 @@ test('crear tallas, recibir stock, vender, entregar y ver el ingreso en la caja'
   await page.goto('/admin');
   await expect(page.getByText('Ventas', { exact: false }).filter({ hasText: '$28.000' })).toBeVisible();
 });
+
+test('la tesorera pone la tienda en mantención y la vuelve a abrir', async ({ page }) => {
+  await ingresar(page);
+  await page.goto('/admin/poleras');
+  await page.getByRole('checkbox', { name: 'Tienda web abierta' }).click();
+  await expect(page.getByText('Tienda en mantención: no recibe pedidos nuevos')).toBeVisible();
+  await page.goto('/tienda');
+  await expect(page.getByRole('heading', { name: 'Tienda en mantención' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Ya hice un pedido/ })).toBeVisible();
+  await page.goto('/admin/poleras');
+  await page.getByRole('checkbox', { name: 'Tienda en mantención' }).click();
+  await expect(page.getByText('La tienda web vuelve a recibir pedidos')).toBeVisible();
+  await page.goto('/tienda');
+  await expect(page.getByRole('heading', { name: 'Poleras del colegio' })).toBeVisible();
+});

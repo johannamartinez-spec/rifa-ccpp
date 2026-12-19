@@ -5,7 +5,7 @@ import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import {
   Alert, Box, Button, Card, CardContent, Checkbox, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Grid,
   IconButton, InputAdornment, Stack, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs, TextField, ToggleButton,
-  ToggleButtonGroup, Typography, useMediaQuery, useTheme,
+  ToggleButtonGroup, Typography, useMediaQuery, useTheme, Switch,
 } from '@mui/material';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Cargando, Confirmar, ErrorCaja, useAviso } from '../../../components/comunes';
@@ -43,6 +43,12 @@ export default function Poleras() {
   const auth = useAuth();
   const puede = auth.tiene('tesoreria.gestionar');
   const [tab, setTab] = useState(0);
+  const [tiendaAbierta, setTiendaAbierta] = useState<boolean | null>(null);
+  const avisar = useAviso();
+  useEffect(() => {
+    void supabase.from('configuraciones').select('valor').eq('clave', 'poleras.tienda_abierta').maybeSingle()
+      .then(({ data }) => setTiendaAbierta(data ? data.valor !== false : true));
+  }, []);
   const [r, setR] = useState<Resumen | null>(null);
   const [ventas, setVentas] = useState<Venta[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -70,6 +76,16 @@ export default function Poleras() {
     <>
       <Stack direction="row" alignItems="center" sx={{ mb: 1 }}>
         <Typography variant="h1" sx={{ flex: 1 }}>Poleras</Typography>
+        {puede && tiendaAbierta !== null && (
+          <FormControlLabel sx={{ mr: 1 }} label={tiendaAbierta ? 'Tienda web abierta' : 'Tienda en mantención'}
+            control={<Switch checked={tiendaAbierta} onChange={async (e) => {
+              const v = e.target.checked;
+              const { error: er } = await supabase.from('configuraciones').update({ valor: v }).eq('clave', 'poleras.tienda_abierta');
+              if (er) { avisar(mensajeError(er), 'error'); return; }
+              setTiendaAbierta(v);
+              avisar(v ? 'La tienda web vuelve a recibir pedidos' : 'Tienda en mantención: no recibe pedidos nuevos');
+            }} />} />
+        )}
         {puede && <Button variant="contained" size="large" startIcon={<AddIcon />} onClick={() => setNueva(true)} disabled={!r?.stock.length}>Venta</Button>}
       </Stack>
       {r && (

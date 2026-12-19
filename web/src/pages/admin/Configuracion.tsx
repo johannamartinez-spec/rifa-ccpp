@@ -21,6 +21,7 @@ const TEXTOS: { clave: string; etiqueta: string; ayuda?: string }[] = [
   { clave: 'institucion.horario', etiqueta: 'Horario de atención', ayuda: 'Ej: Viernes 14:30 horas en el colegio. Vacío = no se muestra' },
   { clave: 'institucion.url_publica', etiqueta: 'URL pública de la aplicación', ayuda: 'Se usa en los enlaces que se envían por WhatsApp, QR y correo. Debe ser: https://tesoreria-ccpp.vercel.app' },
   { clave: 'poleras.info_pago', etiqueta: 'Tienda de poleras: datos para transferir', ayuda: 'Banco, tipo y N° de cuenta, RUT, nombre, correo. Vacío = se usan los de la última rifa' },
+  { clave: 'poleras.mensaje_cerrada', etiqueta: 'Tienda de poleras: mensaje en mantención', ayuda: 'Se muestra cuando apaga "Tienda web abierta" en Poleras' },
   { clave: 'poleras.retiro', etiqueta: 'Tienda de poleras: cómo se entregan', ayuda: 'Ej: Se retiran en secretaría del colegio de lunes a viernes' },
   { clave: 'drive.cuenta_institucional', etiqueta: 'Correo de la cuenta Google institucional de Tesorería', ayuda: 'Sólo esta cuenta podrá conectarse para los respaldos en Drive' },
 ];

@@ -4,6 +4,8 @@ import UploadFileIcon from '@mui/icons-material/UploadFile';
 import {
   Alert, Box, Button, Card, CardContent, Chip, Container, IconButton, Link, Stack, TextField, Typography,
 } from '@mui/material';
+import ConstructionIcon from '@mui/icons-material/Construction';
+import { useConfigPublica } from '../../lib/configPublica';
 import { useCallback, useEffect, useState } from 'react';
 import { Link as RLink, useSearchParams } from 'react-router-dom';
 import { Cargando, ErrorCaja } from '../../components/comunes';
@@ -32,6 +34,8 @@ export default function TiendaPoleras() {
   const [errPedido, setErrPedido] = useState<string | null>(null);
   const [pedido, setPedido] = useState<{ codigo: string; telefono: string } | null>(null);
 
+  const cfg = useConfigPublica();
+  const cerrada = cfg['poleras.tienda_abierta'] === 'false';
   const cargar = useCallback(async () => {
     setError(null);
     try { setCat(await rpc<Catalogo>('catalogo_poleras')); } catch (e) { setError(mensajeError(e)); }
@@ -39,6 +43,18 @@ export default function TiendaPoleras() {
   useEffect(() => { document.title = 'Poleras del Centro de Padres'; void cargar(); }, [cargar]);
 
   if (pedido) return <VerPedido codigo={pedido.codigo} telefono={pedido.telefono} onNuevo={() => { setPedido(null); setCarro({}); void cargar(); }} />;
+  if (cerrada) {
+    return (
+      <Container maxWidth="sm" sx={{ py: 6, textAlign: 'center' }}>
+        <ConstructionIcon sx={{ fontSize: 64, color: '#E0A800', mb: 1 }} />
+        <Typography variant="h1" gutterBottom>Tienda en mantención</Typography>
+        <Typography color="text.secondary" sx={{ mb: 3, whiteSpace: 'pre-line' }}>
+          {cfg['poleras.mensaje_cerrada'] || 'Estamos actualizando la tienda. Vuelve pronto.'}
+        </Typography>
+        <Button component={RLink} to="/tienda/pedido" variant="outlined">Ya hice un pedido: subir mi comprobante</Button>
+      </Container>
+    );
+  }
   if (error) return <Container sx={{ py: 3 }}><ErrorCaja error={error} onReintentar={cargar} /></Container>;
   if (!cat) return <Cargando />;
 
