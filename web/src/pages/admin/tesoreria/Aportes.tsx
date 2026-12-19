@@ -1,13 +1,14 @@
 import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivism';
-import { Box, Button, Card, CardActionArea, CardContent, Chip, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import { Alert, Box, Button, Card, CardActionArea, CardContent, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Cargando, ErrorCaja, useAviso } from '../../../components/comunes';
+import { Cargando, Confirmar, ErrorCaja, useAviso } from '../../../components/comunes';
 import { useAuth } from '../../../lib/auth';
 import { mensajeError } from '../../../lib/errores';
-import { clp, fecha } from '../../../lib/formato';
+import { clp, fecha, formatoTelefono } from '../../../lib/formato';
 import { descargar, exportarExcel } from '../../../lib/reportes';
-import { supabase } from '../../../lib/supabase';
-import { type Actividad, hoyChile, MEDIOS, type Movimiento, reciboAportePdf } from '../../../lib/tesoreria';
+import { rpc, supabase } from '../../../lib/supabase';
+import { type Actividad, enlaceWhatsApp, hoyChile, MEDIOS, type Movimiento, reciboAportePdf, verRespaldo } from '../../../lib/tesoreria';
 import { DetalleMovimiento, FormMovimiento } from './Caja';
 
 /** Aportes de personas que no son socias, con su N° de recibo del talonario. */
@@ -48,6 +49,7 @@ export default function Aportes() {
 
   return (
     <>
+      <AportesPorRevisar puede={puede} centro={inst.centro} onCambio={cargar} />
       <Stack direction="row" gap={1} sx={{ mb: 2 }} alignItems="center" flexWrap="wrap">
         {puede && <Button variant="contained" startIcon={<VolunteerActivismIcon />} onClick={() => setNuevo(true)}>Registrar aporte</Button>}
         <TextField select size="small" label="Año" value={anio} onChange={(e) => setAnio(Number(e.target.value))} sx={{ width: 110 }}>
@@ -98,5 +100,76 @@ export default function Aportes() {
       {nuevo && <FormMovimiento modo="aporte" actividades={acts} onCerrar={(ok) => { setNuevo(false); if (ok) void cargar(); }} />}
       {ver && <DetalleMovimiento m={ver} actividades={acts} puede={puede} onCerrar={(ok) => { setVer(null); if (ok) void cargar(); }} />}
     </>
+  );
+}
+
+interface AporteInformado { id: string; nombre: string; telefono: string; monto: number; fecha: string; mensaje: string | null; comprobante_path: string; created_at: string }
+
+/** Aportes que el público informó en la página "Aportar", con su comprobante. */
+function AportesPorRevisar({ puede, centro, onCambio }: { puede: boolean; centro: string; onCambio: () => void }) {
+  const avisar = useAviso();
+  const [lista, setLista] = useState<AporteInformado[]>([]);
+  const [aprobar, setAprobar] = useState<AporteInformado | null>(null);
+  const [rechazar, setRechazar] = useState<AporteInformado | null>(null);
+  const [folio, setFolio] = useState('');
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [listo, setListo] = useState<{ nombre: string; telefono: string; monto: number; folio: number } | null>(null);
+
+  const cargar = useCallback(async () => { setLista((await rpc<AporteInformado[]>('aportes_por_revisar').catch(() => null)) ?? []); }, []);
+  useEffect(() => { void cargar(); }, [cargar]);
+
+  const abrirAprobar = async (a: AporteInformado) => {
+    setError(null); setAprobar(a);
+    setFolio(String(await rpc<number>('siguiente_folio_recibo').catch(() => '')));
+  };
+  const confirmarAprobar = async () => {
+    if (!aprobar) return;
+    setGuardando(true); setError(null);
+    try {
+      const r = await rpc<{ folio: number }>('aprobar_aporte_informado', { p_id: aprobar.id, p_folio: folio ? Number(folio) : null });
+      setListo({ nombre: aprobar.nombre, telefono: aprobar.telefono, monto: aprobar.monto, folio: r.folio });
+      setAprobar(null); await cargar(); onCambio();
+    } catch (e) { setError(mensajeError(e)); } finally { setGuardando(false); }
+  };
+
+  if (!lista.length && !listo) return null;
+  return (
+    <Card sx={{ mb: 2, border: '2px solid', borderColor: 'warning.main' }}><CardContent>
+      <Typography variant="h3" gutterBottom>Aportes por revisar</Typography>
+      {listo && (
+        <Alert severity="success" sx={{ mb: 1 }} onClose={() => setListo(null)}
+          action={<Button color="inherit" size="small" startIcon={<WhatsAppIcon />} href={enlaceWhatsApp(listo.telefono, `Hola ${listo.nombre}, ${centro} confirma la recepción de su aporte de ${clp(listo.monto)} (recibo N° ${listo.folio}). ¡Muchas gracias por apoyar al colegio!`)} target="_blank" rel="noopener">Avisar</Button>}>
+          Aporte de {listo.nombre} aprobado con recibo N° {listo.folio}. Ya está en el libro de caja.
+        </Alert>
+      )}
+      {lista.map((a) => (
+        <Box key={a.id} sx={{ py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
+          <Typography fontWeight={700}>🙌 {a.nombre} informó un aporte de {clp(a.monto)}</Typography>
+          <Typography variant="body2" color="text.secondary">{fecha(a.fecha)} · {formatoTelefono(a.telefono)}{a.mensaje ? ` · "${a.mensaje}"` : ''}</Typography>
+          <Stack direction="row" gap={0.5} sx={{ mt: 0.5 }} flexWrap="wrap">
+            <Button size="small" onClick={() => verRespaldo(a.comprobante_path).catch((e) => avisar(mensajeError(e), 'error'))}>Ver comprobante</Button>
+            {puede && <Button size="small" variant="contained" onClick={() => void abrirAprobar(a)}>Aprobar</Button>}
+            {puede && <Button size="small" color="error" onClick={() => setRechazar(a)}>Rechazar</Button>}
+          </Stack>
+        </Box>
+      ))}
+      <Dialog open={!!aprobar} onClose={guardando ? undefined : () => setAprobar(null)} maxWidth="xs" fullWidth>
+        <DialogTitle>Aprobar aporte</DialogTitle>
+        <DialogContent>
+          <Typography sx={{ mb: 2 }}>Revise que la transferencia de <b>{aprobar && clp(aprobar.monto)}</b> de <b>{aprobar?.nombre}</b> haya llegado a la cuenta. Se registrará como aporte en el libro de caja.</Typography>
+          <TextField label="N° de recibo" value={folio} onChange={(e) => setFolio(e.target.value.replace(/\D/g, ''))} fullWidth helperText="Sigue la numeración del talonario" />
+          {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setAprobar(null)} disabled={guardando}>Cancelar</Button>
+          <Button variant="contained" onClick={() => void confirmarAprobar()} disabled={guardando}>{guardando ? 'Guardando…' : 'Aprobar'}</Button>
+        </DialogActions>
+      </Dialog>
+      <Confirmar abierto={!!rechazar} titulo="Rechazar aporte informado" peligro pedirMotivo="Motivo (para el registro)" minMotivo={5}
+        mensaje={<>Use esto si la transferencia no llegó o el comprobante no corresponde.</>}
+        onCancelar={() => setRechazar(null)}
+        onConfirmar={async (m) => { await rpc('rechazar_aporte_informado', { p_id: rechazar!.id, p_motivo: m }); setRechazar(null); await cargar(); }} />
+    </CardContent></Card>
   );
 }

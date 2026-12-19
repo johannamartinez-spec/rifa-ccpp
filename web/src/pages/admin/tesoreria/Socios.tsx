@@ -27,6 +27,8 @@ export default function Socios() {
   const [nuevo, setNuevo] = useState(false);
   const [params, setParams] = useSearchParams();
   const tab = params.get('ver') === 'aportes' ? 1 : 0;
+  const [aportesPendientes, setAportesPendientes] = useState(0);
+  useEffect(() => { void rpc<unknown[]>('aportes_por_revisar').then((l) => setAportesPendientes(l?.length ?? 0)).catch(() => {}); }, [tab]);
 
   const cargar = useCallback(async () => {
     setError(null);
@@ -54,7 +56,7 @@ export default function Socios() {
         {tab === 0 && auth.tiene('tesoreria.gestionar') && <Button variant="contained" startIcon={<PersonAddIcon />} onClick={() => setNuevo(true)}>Nuevo socio</Button>}
       </Stack>
       <Tabs value={tab} onChange={(_, v) => setParams(v ? { ver: 'aportes' } : {}, { replace: true })} sx={{ mb: 2 }}>
-        <Tab label="Socios y cuotas" /><Tab label="Aportes" />
+        <Tab label="Socios y cuotas" /><Tab label={<Stack direction="row" gap={0.75} alignItems="center">Aportes{aportesPendientes > 0 && <Chip size="small" color="warning" label={aportesPendientes} />}</Stack>} />
       </Tabs>
       {tab === 1 ? <Aportes /> : <>
       {lista && (

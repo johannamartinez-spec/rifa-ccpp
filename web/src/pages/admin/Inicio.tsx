@@ -52,17 +52,18 @@ export default function Inicio() {
   const [anio, setAnio] = useState<ReporteTesoreria | null>(null);
   const [mes, setMes] = useState<ReporteTesoreria | null>(null);
   const [rifas, setRifas] = useState<ResumenRifa[] | null>(null);
-  const [revisar, setRevisar] = useState<{ socios: number; solicitudes: number; poleras: number }>({ socios: 0, solicitudes: 0, poleras: 0 });
+  const [revisar, setRevisar] = useState<{ socios: number; solicitudes: number; poleras: number; aportes: number }>({ socios: 0, solicitudes: 0, poleras: 0, aportes: 0 });
 
   useEffect(() => {
     if (verTes) {
       void (async () => {
-        const [p, s, v] = await Promise.all([
+        const [p, s, v, ap] = await Promise.all([
           rpc<unknown[]>('pagos_socios_por_revisar').catch(() => []),
           supabase.from('solicitudes_acceso').select('id', { count: 'exact', head: true }).eq('estado', 'pendiente'),
           supabase.from('ventas_poleras').select('id', { count: 'exact', head: true }).eq('estado', 'comprobante_enviado'),
+          rpc<unknown[]>('aportes_por_revisar').catch(() => []),
         ]);
-        setRevisar({ socios: p?.length ?? 0, solicitudes: s.count ?? 0, poleras: v.count ?? 0 });
+        setRevisar({ socios: p?.length ?? 0, solicitudes: s.count ?? 0, poleras: v.count ?? 0, aportes: ap?.length ?? 0 });
       })();
       void rpc<ReporteTesoreria>('reporte_tesoreria', { p_desde: `${y}-01-01`, p_hasta: hoy }).then(setAnio).catch(() => setAnio(null));
       void rpc<ReporteTesoreria>('reporte_tesoreria', { p_desde: `${hoy.slice(0, 7)}-01`, p_hasta: hoy }).then(setMes).catch(() => setMes(null));
@@ -91,13 +92,14 @@ export default function Inicio() {
           <Grid item xs={6} sm={3}><Button fullWidth variant="outlined" component={Link} to="/admin/poleras">Venta de polera</Button></Grid>
         </Grid>
       )}
-      {(revisar.socios + revisar.solicitudes + revisar.poleras > 0 || (rifas ?? []).some((r) => r.d.comprobantes_por_revisar > 0)) && (
+      {(revisar.socios + revisar.solicitudes + revisar.poleras + revisar.aportes > 0 || (rifas ?? []).some((r) => r.d.comprobantes_por_revisar > 0)) && (
         <Alert severity="warning" sx={{ mb: 2 }}>
           <b>Por revisar:</b>{' '}
           {[
             revisar.socios > 0 && <Link key="s" to="/admin/socios">{revisar.socios} pago(s) informados por socios</Link>,
             revisar.solicitudes > 0 && <Link key="q" to="/admin/socios">{revisar.solicitudes} solicitud(es) de acceso</Link>,
             revisar.poleras > 0 && <Link key="p" to="/admin/poleras">{revisar.poleras} comprobante(s) de poleras</Link>,
+            revisar.aportes > 0 && <Link key="a" to="/admin/socios?ver=aportes">{revisar.aportes} aporte(s) informados</Link>,
             (rifas ?? []).reduce((a, r) => a + r.d.comprobantes_por_revisar, 0) > 0 && <Link key="r" to="/admin/pagos">{(rifas ?? []).reduce((a, r) => a + r.d.comprobantes_por_revisar, 0)} comprobante(s) de rifa</Link>,
           ].filter(Boolean).reduce<React.ReactNode[]>((a, x, k) => (k ? [...a, ' · ', x] : [x]), [])}
         </Alert>

@@ -138,3 +138,32 @@ test('Tesorería aprueba el pago informado y el socio ve su recibo', async ({ pa
   await page.reload();
   await expect(page.getByText('Nuevo Socio Ficticio pide acceso al portal')).toBeVisible();
 });
+
+test('cualquiera sube el comprobante de su aporte y la tesorera lo aprueba con recibo', async ({ page }) => {
+  await q(`update configuraciones set valor = '"56911112222"' where clave = 'institucion.whatsapp'`);
+  await page.goto('/aportar');
+  await expect(page.getByRole('heading', { name: 'Aporta al Centro de Padres' })).toBeVisible();
+  await page.getByRole('button', { name: 'Enviar comprobante' }).click();
+  await expect(page.getByText('Escribe tu nombre.')).toBeVisible();
+  await page.getByLabel(/^Tu nombre/).fill('Vecino Generoso');
+  await page.getByLabel(/^Tu celular/).fill('9 8765 4321');
+  await page.getByLabel(/^Monto aportado/).fill('12000');
+  await page.getByLabel('Mensaje (opcional)').fill('Para la kermesse');
+  await page.locator('input[type=file]').setInputFiles({ name: 'aporte.png', mimeType: 'image/png', buffer: PNG });
+  await page.getByRole('button', { name: 'Enviar comprobante' }).click();
+  await expect(page.getByText(/Gracias, Vecino Generoso! Recibimos tu comprobante/)).toBeVisible();
+  // aviso a Tesorería por WhatsApp con el mensaje listo
+  await expect(page.getByRole('link', { name: 'Avisar a Tesorería por WhatsApp' })).toHaveAttribute('href', /wa\.me\/56911112222\?text=.*Vecino%20Generoso/);
+
+  await ingresar(page);
+  await expect(page.getByRole('link', { name: /aporte\(s\) informados/ })).toBeVisible();
+  await page.getByRole('link', { name: /aporte\(s\) informados/ }).click();
+  await expect(page.getByText('Vecino Generoso informó un aporte de $12.000')).toBeVisible();
+  await page.getByRole('button', { name: 'Aprobar' }).first().click();
+  const folio = await page.getByLabel('N° de recibo').inputValue();
+  await page.getByRole('dialog').getByRole('button', { name: 'Aprobar' }).click();
+  await expect(page.getByText(`Aporte de Vecino Generoso aprobado con recibo N° ${folio}`)).toBeVisible();
+  const [m] = await q(`select monto, persona, folio_recibo, comprobante_path from movimientos where origen = 'aporte' and persona = 'Vecino Generoso'`);
+  expect(m).toMatchObject({ monto: 12000, folio_recibo: Number(folio) });
+  expect(m.comprobante_path).toMatch(/^caja\//);
+});

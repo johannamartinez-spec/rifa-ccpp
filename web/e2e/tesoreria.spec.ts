@@ -113,20 +113,22 @@ test('registrar un aporte en Socios y aportes con el folio siguiente del talonar
   await ingresar(page);
   await page.goto('/admin/socios');
   await page.getByRole('tab', { name: 'Aportes' }).click();
+  // numeración compartida con las cuotas: el aporte toma el siguiente folio libre
+  const sig = Number((await q('select public.siguiente_folio_recibo() as n'))[0].n);
   await page.getByRole('button', { name: 'Registrar aporte' }).click();
   const dlg = page.getByRole('dialog');
-  await expect(dlg.getByLabel('N° recibo')).toHaveValue('83'); // la cuota anterior usó el 82: numeración compartida
+  await expect(dlg.getByLabel('N° recibo')).toHaveValue(String(sig));
   await dlg.getByLabel('Monto').fill('5000');
   await dlg.getByLabel('Nombre de quien aporta (vacío = anónimo)').fill('Vecina Aportante');
   await dlg.getByRole('button', { name: 'Efectivo' }).click();
   await dlg.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByText('Aporte de $5.000 registrado')).toBeVisible();
-  await expect(page.getByText('N° 83')).toBeVisible();
+  await expect(page.getByText(`N° ${sig}`)).toBeVisible();
   const descarga = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Recibo PDF' }).first().click();
-  expect((await descarga).suggestedFilename()).toBe('RECIBO_83_APORTE.pdf');
-  // la próxima cuota sigue en el 84
-  expect((await q('select public.siguiente_folio_recibo() as n'))[0].n).toBe(84);
+  await page.locator('.MuiCard-root').filter({ hasText: 'Vecina Aportante' }).getByRole('button', { name: 'Recibo PDF' }).first().click();
+  expect((await descarga).suggestedFilename()).toBe(`RECIBO_${sig}_APORTE.pdf`);
+  // la próxima cuota sigue en el número siguiente
+  expect(Number((await q('select public.siguiente_folio_recibo() as n'))[0].n)).toBe(sig + 1);
 });
 
 test('registrar un egreso con foto de la boleta', async ({ page }) => {
@@ -164,8 +166,8 @@ test('registrar un egreso con foto de la boleta', async ({ page }) => {
   const mes = new Date().toLocaleDateString('es-CL', { month: 'long', timeZone: 'America/Santiago' });
   expect(r.carpeta_drive.toLowerCase()).toBe(`centro_de_padres/tesoreria/caja/${Y}/${String(new Date().getMonth() + 1).padStart(2, '0')}-${mes}`);
   expect(r.nombre_archivo).toMatch(/EGRESO - \$12500 - Café literario 2026 - Vasos y servilletas\.jpg$/); // la foto se convirtió a JPEG
-  const subidos: string[] = await (await page.request.get('http://localhost:54321/__pruebas/almacen')).json();
-  const ruta = subidos.find((k) => k.startsWith('tesoreria/caja/'))!;
+  const [mv] = await q(`select comprobante_path from movimientos where descripcion = 'Vasos y servilletas'`);
+  const ruta = `tesoreria/${mv.comprobante_path}`;
   const archivo = await page.request.get(`http://localhost:54321/storage/v1/object/${ruta}`);
   const jpg = await archivo.body();
   expect([jpg[0], jpg[1]]).toEqual([0xff, 0xd8]); // JPEG
