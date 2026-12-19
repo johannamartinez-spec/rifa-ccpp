@@ -140,3 +140,10 @@
 - La revista se muestra incrustada al final del Inicio (VisorRevista); la tarjeta "Revista CCPP" se quitó. /revista sigue existiendo (PDF con ?imprimir=1). Migración 0022 asegura el tipo 'imagen' si 0021 se aplicó en su versión anterior. E2E 27/27.
 - Revista adaptable: el ancho se calcula para que la página quepa entera en la pantalla (alto y ancho, 100svh); si todas las páginas son imágenes, la página toma la proporción de esas imágenes (sin franjas). Botón "Ver tríptico completo" (6 páginas de imagen) que vuelve a unir las caras: por fuera = páginas 5-6-1, por dentro = 2-3-4, con zoom. Impresión con la misma proporción. E2E 27/27.
 - Inicio en dos columnas (≥ md): izquierda carrusel + accesos + revista; derecha (aside, fija al bajar) "Rifas solidarias". En celular: accesos → rifas → revista. E2E 27/27.
+
+## Nuevo inicio (0023)
+- Encabezado en dos barras: superior (horario, contacto, Instagram, Acceso socios, Acceso tesorería) y principal (logo; Quiénes somos · Rifas · Uniformes · Revista; botones Pagar cuota y Aportar $). Celular: menú lateral con todo. Pie con contacto y enlaces. (components/LayoutPublico.tsx, lib/configPublica.ts)
+- Inicio en una columna de secciones (estilo sitio de colegio): portada con galería (carrusel a todo el ancho, nombre y lema) → 4 accesos de colores (Rifas, Uniformes, Aportar $, Pagar cuota) → Nuestro Centro de Padres → Misión, visión y valores (3 tarjetas) → Lo que hemos hecho (revista/tríptico) → Rifas solidarias (anteriores plegadas) → Conversemos (horario, correo, WhatsApp, Instagram). Menú: Quiénes somos · Actividades · Rifas · Uniformes · Contacto.
+- Página pública /aportar: datos de transferencia (aportes.info_pago) y comprobante por WhatsApp (institucion.whatsapp) con mensaje listo.
+- Configuración: portada.lema, portada.bienvenida, portada.mision, portada.vision, portada.valores, aportes.info_pago, institucion.whatsapp, institucion.instagram, institucion.horario (textos iniciales son propuesta, editables).
+- Pruebas: E2E 27/27.
