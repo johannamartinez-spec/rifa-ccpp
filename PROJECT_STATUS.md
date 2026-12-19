@@ -159,3 +159,4 @@
 - Público: /galeria (álbumes con portada y cantidad), /galeria/:id (mosaico + visor a pantalla completa con deslizar, flechas y teclado). Sección "Galería de fotos" en el inicio (últimos 4 álbumes; se oculta si no hay). Menú: Galería.
 - Panel → Administración → Galería de fotos: crear/editar/ocultar/eliminar álbum, subir muchas fotos (se achican a 1600 px, barra de progreso), elegir portada (la primera subida queda por defecto), borrar fotos.
 - Pruebas: DB 119/119, E2E 31/31.
+- Socio → aportante (0031): botón "No es socio: pasar a aportes" en la ficha; convertir_socio_en_aportante(socio, motivo) convierte cada pago en aporte del libro de caja (misma fecha, monto y N° de recibo; la caja no cambia), borra sus pagos/imputaciones/condonaciones y el socio (excepción controlada al "sin borrado" vía app.convirtiendo_socio) y deja todo en la bitácora. DB 120/120, E2E 32/32.

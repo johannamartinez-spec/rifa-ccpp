@@ -237,3 +237,25 @@ describe('Permisos', () => {
     await esperaError(como(tesorera, `select public.guardar_socio('{"nombre":"Otra familia","rut":"12345678-5"}')`), 'ya existe');
   });
 });
+
+describe('Pasar a aportes a quien no es socio', () => {
+  it('sus pagos quedan como aportes con el mismo recibo, la caja no cambia y sale de socios', async () => {
+    const t = await crearAdmin('tesorera', 'Tesorera Conversión');
+    const [{ guardar_socio: sid }] = await como(t, `select public.guardar_socio($1)`, [JSON.stringify({ nombre: 'Aportante Por Error', fecha_ingreso: '2026-03-01' })]);
+    const folio = Number((await sql('select public.siguiente_folio_recibo() as n'))[0].n);
+    await como(t, `select public.registrar_pago_cuota($1, 10000, '2026-04-21', 'transferencia', 'cuota', null, $2)`, [sid, folio]);
+    const [antes] = await sql(`select coalesce(sum(monto), 0)::int s from public.movimientos where anulado_at is null and tipo = 'ingreso'`);
+
+    await esperaError(como(t, `select public.convertir_socio_en_aportante($1, '')`, [sid]), 'motivo');
+    const [{ convertir_socio_en_aportante: r }] = await como(t, `select public.convertir_socio_en_aportante($1, 'Es aportante, no socia')`, [sid]);
+    expect(r).toMatchObject({ nombre: 'Aportante Por Error', aportes: 1, total: 10000 });
+
+    const [m] = await sql(`select origen, persona, monto, folio_recibo, fecha::text from public.movimientos where persona = 'Aportante Por Error'`);
+    expect(m).toEqual({ origen: 'aporte', persona: 'Aportante Por Error', monto: 10000, folio_recibo: folio, fecha: '2026-04-21' });
+    const [despues] = await sql(`select coalesce(sum(monto), 0)::int s from public.movimientos where anulado_at is null and tipo = 'ingreso'`);
+    expect(despues.s).toBe(antes.s);
+    expect((await sql('select id from public.socios where id = $1', [sid])).length).toBe(0);
+    // el borrado sigue prohibido fuera de la conversión
+    await esperaError(sql(`delete from public.movimientos where persona = 'Aportante Por Error'`), 'no se eliminan');
+  });
+});
