@@ -130,13 +130,14 @@ test('Tesorería aprueba el pago informado y el socio ve su recibo', async ({ pa
   // solicitud pública de acceso
   await socio.getByRole('button', { name: 'Salir' }).click();
   await socio.getByRole('link', { name: 'Solicitar acceso' }).click();
-  await socio.getByLabel('Nombre y apellido (apoderado/a titular)').fill('Nuevo Socio Ficticio');
-  await socio.getByLabel('RUT').fill('15.151.515-0');
-  await socio.getByLabel('Celular').fill('9 1111 2222');
-  await socio.getByRole('button', { name: 'Enviar solicitud' }).click();
+  // sólo con el RUT (el celular es opcional)
+  await expect(socio.getByLabel(/^Nombre/)).toHaveCount(0);
+  await socio.getByLabel(/^RUT/).fill('15.151.515-0');
+  await socio.getByRole('button', { name: 'Pedir mi clave' }).click();
   await expect(socio.getByText('Tesorería revisará su solicitud')).toBeVisible();
   await page.reload();
-  await expect(page.getByText('Nuevo Socio Ficticio pide acceso al portal')).toBeVisible();
+  await expect(page.getByText('RUT 15151515-0 pide acceso al portal')).toBeVisible();
+  await expect(page.getByText(/El RUT no está registrado como socio/)).toBeVisible();
 });
 
 test('cualquiera sube el comprobante de su aporte y la tesorera lo aprueba con recibo', async ({ page }) => {

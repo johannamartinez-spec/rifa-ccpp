@@ -67,3 +67,14 @@ test('la tesorera sube fotos para la portada y el público las ve en un carrusel
   await expect(carrusel.locator('img')).toHaveCount(1);
   await expect(carrusel.getByRole('button', { name: /Ver foto/ })).toHaveCount(0);
 });
+
+test('la tesorera sube el logo del Centro de Padres y aparece arriba en la página', async ({ page }) => {
+  await ingresar(page);
+  await page.goto('/admin/configuracion');
+  await page.locator('input[type=file][accept^="image/png"]').setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: png(120, 120, [30, 90, 60]) });
+  await expect(page.getByRole('img', { name: 'Logo actual' })).toBeVisible();
+  await page.goto('/');
+  const logo = page.locator('header img').first();
+  await expect(logo).toHaveAttribute('src', /portada\/logo-/);
+  await expect(logo).toBeVisible();
+});

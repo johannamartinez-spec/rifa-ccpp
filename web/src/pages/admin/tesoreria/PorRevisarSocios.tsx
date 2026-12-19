@@ -53,8 +53,10 @@ export default function PorRevisarSocios({ socios, onCambio }: { socios: SocioRe
       {sols.map((q) => (
         <Box key={q.id} sx={{ py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
           <Typography fontWeight={700}>🔑 {q.nombre} pide acceso al portal</Typography>
-          <Typography variant="body2" color="text.secondary">RUT {q.rut} · {formatoTelefono(q.telefono)}{q.cursos ? ` · ${q.cursos}` : ''} · {fecha(q.created_at)}</Typography>
-          {q.mensaje && <Typography variant="body2">"{q.mensaje}"</Typography>}
+          <Typography variant="body2" color="text.secondary">RUT {q.rut} · {q.telefono ? formatoTelefono(q.telefono) : 'sin celular'}{q.cursos ? ` · ${q.cursos}` : ''} · {fecha(q.created_at)}</Typography>
+          {q.mensaje && (/^⚠️|no está registrado|retirado/.test(q.mensaje)
+            ? <Alert severity="warning" sx={{ mt: 0.5, py: 0 }}>{q.mensaje}</Alert>
+            : <Typography variant="body2">"{q.mensaje}"</Typography>)}
           {puede && (
             <Stack direction="row" gap={0.5} sx={{ mt: 0.5 }}>
               <Button size="small" variant="contained" onClick={() => setAsociar(q)}>Asociar a un socio</Button>

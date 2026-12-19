@@ -6,6 +6,7 @@ import FavoriteIcon from '@mui/icons-material/Favorite';
 import FlagIcon from '@mui/icons-material/Flag';
 import InstagramIcon from '@mui/icons-material/Instagram';
 import MailOutlineIcon from '@mui/icons-material/MailOutline';
+import PhoneIcon from '@mui/icons-material/Phone';
 import ScheduleIcon from '@mui/icons-material/Schedule';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
@@ -24,6 +25,7 @@ import { ESTADO_RIFA } from '../../lib/estados';
 import { clp, fechaLarga, urlPublica } from '../../lib/formato';
 import { supabase } from '../../lib/supabase';
 import { useConfigPublica } from '../../lib/configPublica';
+import { esTelefono } from '../../components/LayoutPublico';
 import type { Rifa } from '../../lib/tipos';
 
 const AMARILLO = '#F0C419';
@@ -174,7 +176,7 @@ export default function Inicio() {
           <Typography id="contacto-titulo" component="h2" sx={{ fontFamily: TITULAR, fontSize: { xs: 26, md: 34 }, mb: 2 }}>Conversemos</Typography>
           <Stack gap={1} alignItems="center" sx={{ color: 'text.secondary', mb: 2.5 }}>
             {cfg['institucion.horario'] && <Stack direction="row" gap={1} alignItems="center"><ScheduleIcon fontSize="small" />{cfg['institucion.horario']}</Stack>}
-            {cfg['institucion.contacto'] && <Stack direction="row" gap={1} alignItems="center"><MailOutlineIcon fontSize="small" />{cfg['institucion.contacto']}</Stack>}
+            {cfg['institucion.contacto'] && <Stack direction="row" gap={1} alignItems="center">{esTelefono(cfg['institucion.contacto']) ? <PhoneIcon fontSize="small" /> : <MailOutlineIcon fontSize="small" />}{cfg['institucion.contacto']}</Stack>}
           </Stack>
           <Stack direction="row" gap={1.5} justifyContent="center" flexWrap="wrap">
             {fono && <Button variant="contained" startIcon={<WhatsAppIcon />} href={`https://wa.me/${fono}`} target="_blank" rel="noopener" sx={{ bgcolor: '#25D366', '&:hover': { bgcolor: '#1ebe5b' }, fontWeight: 800 }}>WhatsApp</Button>}

@@ -1,6 +1,7 @@
-import { Alert, Button, Card, CardContent, FormControlLabel, Grid, Stack, Switch, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Card, CardContent, FormControlLabel, Grid, Stack, Switch, TextField, Typography } from '@mui/material';
 import { useCallback, useEffect, useState } from 'react';
 import { Cargando, Confirmar, useAviso } from '../../components/comunes';
+import { urlPublica } from '../../lib/formato';
 import { mensajeError } from '../../lib/errores';
 import { rpc, supabase } from '../../lib/supabase';
 
@@ -61,6 +62,7 @@ export default function Configuracion() {
   return (
     <>
       <Typography variant="h1" gutterBottom>Configuración</Typography>
+      <LogoCentro ruta={typeof cfg['institucion.logo'] === 'string' ? cfg['institucion.logo'] : null} onCambio={cargar} guardar={guardar} />
       <Card><CardContent>
         <Grid container spacing={2}>
           {TEXTOS.map((t) => (
@@ -92,5 +94,52 @@ export default function Configuracion() {
       <Confirmar abierto={politica} titulo="Aplicar política de conservación" peligro mensaje="Los datos personales anonimizados no se pueden recuperar."
         onCancelar={() => setPolitica(false)} onConfirmar={async () => { const n = await rpc<number>('aplicar_politica_conservacion'); setPolitica(false); avisar(`${n} compradores anonimizados`); }} />
     </>
+  );
+}
+
+/** Logo del Centro de Padres: se muestra en el encabezado y el pie de la página pública. */
+function LogoCentro({ ruta, onCambio, guardar }: { ruta: string | null; onCambio: () => void; guardar: (clave: string, valor: unknown) => Promise<void> }) {
+  const avisar = useAviso();
+  const [subiendo, setSubiendo] = useState(false);
+  const subir = async (f: File | undefined) => {
+    if (!f) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { avisar('Use una imagen PNG o JPG', 'error'); return; }
+    setSubiendo(true);
+    try {
+      // se achica a 512 px conservando la transparencia (PNG)
+      const bmp = await createImageBitmap(f);
+      const k = Math.min(1, 512 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/png'));
+      if (!blob) throw new Error('No se pudo leer la imagen');
+      const nueva = `portada/logo-${crypto.randomUUID()}.png`;
+      const { error } = await supabase.storage.from('rifas-publico').upload(nueva, blob, { contentType: 'image/png', upsert: false });
+      if (error) throw new Error(mensajeError(error));
+      await guardar('institucion.logo', nueva);
+      if (ruta) await supabase.storage.from('rifas-publico').remove([ruta]);
+      avisar('Logo actualizado'); onCambio();
+    } catch (e) { avisar(mensajeError(e), 'error'); } finally { setSubiendo(false); }
+  };
+  const quitar = async () => {
+    try { await guardar('institucion.logo', null); if (ruta) await supabase.storage.from('rifas-publico').remove([ruta]); avisar('Logo quitado'); onCambio(); } catch (e) { avisar(mensajeError(e), 'error'); }
+  };
+  return (
+    <Card sx={{ mb: 2 }}><CardContent>
+      <Typography variant="h3" gutterBottom>Logo del Centro de Padres</Typography>
+      <Stack direction="row" gap={2} alignItems="center" flexWrap="wrap">
+        <Box sx={{ width: 96, height: 96, borderRadius: 2, border: 1, borderColor: 'divider', display: 'grid', placeItems: 'center', bgcolor: '#fff' }}>
+          {ruta ? <Box component="img" src={urlPublica(ruta)} alt="Logo actual" sx={{ maxWidth: 88, maxHeight: 88 }} /> : <Typography variant="body2" color="text.secondary">Sin logo</Typography>}
+        </Box>
+        <Stack gap={1}>
+          <Button variant="contained" component="label" disabled={subiendo}>
+            {subiendo ? 'Subiendo…' : ruta ? 'Cambiar logo' : 'Subir logo'}
+            <input hidden type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { void subir(e.target.files?.[0]); e.target.value = ''; }} />
+          </Button>
+          {ruta && <Button color="error" onClick={() => void quitar()}>Quitar logo</Button>}
+          <Typography variant="body2" color="text.secondary">Ideal: PNG con fondo transparente, cuadrado. Se muestra arriba en la página pública.</Typography>
+        </Stack>
+      </Stack>
+    </CardContent></Card>
   );
 }
