@@ -471,7 +471,7 @@ describe('Lista blanca de privilegios (protección contra exposición accidental
         or has_table_privilege('anon', c.oid, 'delete') w
       from pg_class c join pg_namespace n on n.oid = c.relnamespace
       where n.nspname = 'public' and c.relkind in ('r','v') order by 1`);
-    expect(rows.filter((r: any) => r.s).map((r: any) => r.relname)).toEqual(['configuraciones', 'fotos_portada', 'numeros', 'premios', 'revista_paginas', 'rifas', 'sorteos']);
+    expect(rows.filter((r: any) => r.s).map((r: any) => r.relname)).toEqual(['configuraciones', 'fotos_portada', 'galeria_albumes', 'galeria_fotos', 'numeros', 'premios', 'revista_paginas', 'rifas', 'sorteos']);
     expect(rows.filter((r: any) => r.w)).toHaveLength(0);
   });
   it('todas las tablas de public tienen RLS activo', async () => {

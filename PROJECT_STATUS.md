@@ -153,3 +153,9 @@
 - Pedir clave sólo con RUT (0027): /socios/solicitar pide RUT y celular opcional → solicitar_acceso_rut (anon, límite por IP; respuesta igual sea o no socio). Si el RUT es de un socio, la solicitud llega con su nombre y celular registrados; si no, con aviso "El RUT no está registrado como socio". DB 116/116, E2E 29/29.
 - 0028: la solicitud usa siempre el celular REGISTRADO del socio; si quien pide escribe otro, sólo queda una advertencia (⚠️) en Por revisar y ese número no se copia a la ficha. resolver_solicitud_acceso no guarda celulares vacíos.
 - Tienda en mantención (0029): interruptor "Tienda web abierta / Tienda en mantención" en Panel → Poleras (config poleras.tienda_abierta). Cerrada: /tienda muestra aviso (poleras.mensaje_cerrada, editable en Configuración) y enlace para subir comprobante de pedidos ya hechos; pedir_poleras rechaza pedidos nuevos en el servidor. DB 117/117, E2E 30/30.
+
+## Galería de fotos (0030)
+- Tablas galeria_albumes (título, fecha, descripción, portada, visible) y galeria_fotos (album_id, path en rifas-publico/galeria/). Público ve álbumes visibles y sus fotos; edita configuracion.gestionar.
+- Público: /galeria (álbumes con portada y cantidad), /galeria/:id (mosaico + visor a pantalla completa con deslizar, flechas y teclado). Sección "Galería de fotos" en el inicio (últimos 4 álbumes; se oculta si no hay). Menú: Galería.
+- Panel → Administración → Galería de fotos: crear/editar/ocultar/eliminar álbum, subir muchas fotos (se achican a 1600 px, barra de progreso), elegir portada (la primera subida queda por defecto), borrar fotos.
+- Pruebas: DB 119/119, E2E 31/31.
